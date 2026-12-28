@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#14532d">
+<title>นับแต้มป็อกเด้ง</title>
+<meta name="claude:search" content="ตารางนับแต้มไพ่ป็อกเด้ง ใส่ชื่อผู้เล่น เลือกเจ้ามือ แล้วกดบวกหรือลบทีละ 5 แต้มของเจ้ามือปรับตรงข้ามให้เอง">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17201a;--mute:#6b756d;--line:#dde3dd;--plus:#17803d;--minus:#c22f2f;--gold:#b7791f}
+@media (prefers-color-scheme:dark){:root{--bg:#101512;--card:#1a211d;--ink:#eef3ef;--mute:#98a39b;--line:#2c362f;--plus:#4ade80;--minus:#f87171;--gold:#f0b44c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px;padding:0 12px}
+button{cursor:pointer;touch-action:manipulation}
+form{display:flex;gap:8px;margin-bottom:14px}
+input{flex:1;min-width:0}
+.p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.p.d{border:2px solid var(--gold)}
+.top{display:flex;align-items:center;gap:8px}
+.name{font-weight:600;flex:1;overflow-wrap:anywhere}
+.score{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.pos{color:var(--plus)}.neg{color:var(--minus)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btns button{font-size:20px;font-weight:700;min-height:52px}
+.small{display:flex;gap:8px;margin-top:8px}
+.small button,.bar button{font-size:14px;color:var(--mute);flex:1}
+.small button{min-height:36px}
+.bar{display:flex;gap:8px;margin-top:14px}
+.hint{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>♠️ นับแต้มป็อกเด้ง</h1>
+<form id="f"><input id="n" placeholder="ชื่อผู้เล่น" maxlength="20" autocomplete="off"><button>เพิ่ม</button></form>
+<div id="list"></div>
+<div class="bar"><button id="undo">↩ ย้อนกลับ</button><button id="zero">ล้างแต้ม</button><button id="all">เริ่มใหม่หมด</button></div>
+</main>
+<script>
+const KEY='pokdeng';
+let s={players:[],dealer:null,log:[],next:1};
+try{s=JSON.parse(localStorage.getItem(KEY))||s}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const byId=id=>s.players.find(p=>p.id===id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(text,cls,fn){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
+let armed=null;
+function confirmTap(b,fn){
+  if(armed===b.dataset.k){armed=null;fn();return}
+  armed=b.dataset.k;const old=b.textContent;b.textContent='กดอีกครั้งเพื่อยืนยัน';
+  setTimeout(()=>{if(armed===b.dataset.k)armed=null;b.textContent=old},2500);
+}
+function change(id,d){
+  const p=byId(id),h=byId(s.dealer);
+  p.score+=d;h.score-=d;
+  s.log.push({p:id,h:h.id,d});render();
+}
+function render(){
+  save();
+  const list=$('list');list.replaceChildren();
+  if(!s.players.length)list.append(el('p','hint','ใส่ชื่อให้ครบทุกคน คนแรกเป็นเจ้ามือ (เปลี่ยนได้)'));
+  const sorted=[...s.players].sort((a,b)=>(b.id===s.dealer)-(a.id===s.dealer));
+  for(const p of sorted){
+    const dealer=p.id===s.dealer;
+    const c=el('div','p'+(dealer?' d':''));
+    const top=el('div','top');
+    top.append(el('span','name',(dealer?'👑 เจ้า · ':'')+p.name),
+      el('span','score '+(p.score>0?'pos':p.score<0?'neg':''),(p.score>0?'+':'')+p.score));
+    c.append(top);
+    if(!dealer){
+      const g=el('div','btns');
+      g.append(btn('−5','neg',()=>change(p.id,-5)),btn('+5','pos',()=>change(p.id,5)));
+      const m=el('div','small');
+      const del=btn('ลบ','',()=>confirmTap(del,()=>{
+        const h=byId(s.dealer);h.score+=p.score;
+        s.players=s.players.filter(x=>x.id!==p.id);s.log=[];render();
+      }));
+      del.dataset.k='del'+p.id;
+      m.append(btn('ให้เป็นเจ้า','',()=>{s.dealer=p.id;render()}),del);
+      c.append(g,m);
+    }
+    list.append(c);
+  }
+  $('undo').disabled=!s.log.length;
+}
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('n').value.trim();if(!name)return;
+  const p={id:s.next++,name,score:0};s.players.push(p);
+  if(!byId(s.dealer))s.dealer=p.id;
+  $('n').value='';render();$('n').focus();
+};
+$('undo').onclick=()=>{
+  const a=s.log.pop();if(!a)return;
+  byId(a.p).score-=a.d;byId(a.h).score+=a.d;render();
+};
+$('zero').dataset.k='zero';$('all').dataset.k='all';
+$('zero').onclick=e=>confirmTap(e.target,()=>{s.players.forEach(p=>p.score=0);s.log=[];render()});
+$('all').onclick=e=>confirmTap(e.target,()=>{s={players:[],dealer:null,log:[],next:1};render()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
