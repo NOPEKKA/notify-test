@@ -75,5 +75,15 @@ $('snd').onclick=()=>{if(!cfg.sound)cfg.sound=cfg.music=true;else if(cfg.music)c
 $('leave').onclick=()=>{if(demo){endDemo();lobby()}else ending(false)};
 $('sit').onclick=begin;$('sit').addEventListener('pointerdown',wake);$('how').onclick=()=>lesson(cfg.game);$('demo').onclick=()=>startDemo(cfg.game);
 $('refill').onclick=()=>{cfg.chips=1000;seats=[];save();lobby()};
+addEventListener('resize',()=>{if(seats[0]&&seats[0].hc)crowd(0)}); // หมุนจอหรือย่อหน้าต่าง
+/* คีย์บอร์ดบนคอม: เลขตามปุ่ม, Enter หรือเว้นวรรค = ปุ่มหลัก */
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.sheet:not([hidden])'))return;
+  const go=e.key==='Enter'||e.key===' ';if(go&&document.activeElement&&document.activeElement.tagName==='BUTTON')return;
+  const nx=$('coach').querySelector('.next'),b=[...$('acts').children];let t=null;
+  if(go)t=nx||(!demo&&(b.find(x=>x.classList.contains('main'))||(b.length===1&&b[0])));
+  else if(!demo&&/^[1-9]$/.test(e.key))t=b[e.key-1];
+  if(t&&!t.disabled){e.preventDefault();t.click()}
+});
 sndLabel();lobby();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');

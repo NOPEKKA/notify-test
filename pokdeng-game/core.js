@@ -96,7 +96,7 @@ function buildTable(){
   seats.forEach((s,i)=>{
     if(!i){s.box=$('me');s.hc=$('hand');s.tag=$('metag');s.cash=$('mechips');return}
     const [x,y]=cfg.game==='dm'?[seats.length===2?.5:(i-1)/(seats.length-2),0]:SPOT[seats.length-1][i-1],b=el('div','seat');
-    b.style.left=`calc((100% - 108px)*${x})`;b.style.top=`calc((100% - 98px)*${y})`;
+    b.style.left=`calc((100% - var(--sw))*${x})`;b.style.top=`calc((100% - var(--sh))*${y})`;
     const w=el('div','who');s.av=el('div','av');s.nm=el('div','nm');s.nt=document.createTextNode('');s.cash=el('span');
     s.nm.append(s.nt,s.cash);w.append(s.av,s.nm);
     b.onclick=()=>profile(i);s.hc=el('div','hc');s.tag=el('div','tag');b.append(w,s.hc,s.tag);s.box=b;$('seats').append(b);
@@ -126,7 +126,7 @@ function talk(i,lines,p=1){
 }
 const crowd=i=>{
   const h=seats[i].hc,n=seats[i].cards.length,dm=cfg.game==='dm';h.classList.toggle('many',!dm&&n>3);
-  if(dm&&!i)h.style.setProperty('--st',Math.min(66,(h.clientWidth-68)/Math.max(1,n-1))+'px');
+  if(dm&&!i){const w=parseFloat(getComputedStyle(h).getPropertyValue('--cw'))||68;h.style.setProperty('--st',Math.min(w-2,(h.clientWidth-w-2)/Math.max(1,n-1))+'px')}
 };
 function paint(i){
   const s=seats[i];
@@ -141,7 +141,7 @@ function fly(from,to,cls,text,ms=260){
   if(calm||speed===0)return Promise.resolve();
   const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),e=el('div','fly '+cls,text);
   document.body.append(e);
-  const at=r=>`translate(${r.left+r.width/2-15}px,${r.top+r.height/2-21}px)`;
+  const ew=e.offsetWidth/2,eh=e.offsetHeight/2,at=r=>`translate(${r.left+r.width/2-ew}px,${r.top+r.height/2-eh}px)`;
   const card=cls.includes('m'),mx=(a.left+b.left)/2,my=Math.min(a.top,b.top)-(card?18:46);
   const an=e.animate([{transform:at(a)+(card?' rotate(-25deg)':'')},{transform:at({left:mx+(a.width+b.width)/4,top:my+(a.height+b.height)/4,width:0,height:0})+(card?' rotate(120deg)':' scale(1.25)'),offset:.5},{transform:at(b)+(card?' rotate(360deg)':'')}],{duration:ms*speed*(fast?.4:1),easing:'ease-out',fill:'forwards'});
   return an.finished.catch(()=>{}).then(()=>e.remove());
