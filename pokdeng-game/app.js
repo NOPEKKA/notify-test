@@ -1,0 +1,75 @@
+/* ---------- หน้าเลือกวงและการวนเล่น ---------- */
+const GAMES={pd:{name:'ป็อกเด้ง',sub:'วัดกับเจ้ามือ จั่วได้ใบเดียว',play:()=>playPD(),max:7},kk:{name:'เก้าเก',sub:'3 ใบ เกทับ บลัฟ',play:()=>playKK(),max:7},
+pk:{name:'โป๊กเกอร์',sub:'เท็กซัสโฮลเอ็ม ลุ้นไพ่กลาง',play:()=>playPK(),max:7},bj:{name:'แบล็กแจ็ก',sub:'ใกล้ 21 สุด ห้ามแตก',play:()=>playBJ(),max:7},mx:{name:'ผสมสิบ',sub:'จับคู่ให้ครบ 3 คู่ก่อนใคร',play:()=>playMX(),max:5}};
+async function table(){
+  try{
+    for(;;){
+      await GAMES[cfg.game].play();
+      save();
+      if(seats[0].chips<=0){await wait(1200);return ending(true)}
+      for(let i=1;i<seats.length;i++)if(seats[i].chips<=0){
+        const s=seats[i];if(s.house){s.chips=100000;continue}
+        talk(i,'หมดตูด กลับก่อน');await wait(1100);
+        const n=newFolk();for(const k of ['name','face','p','chips','tilt','mood','grudge','st'])s[k]=n[k];
+        refresh();voice(i,'hello');await wait(500);
+      }
+    }
+  }catch(e){if(e!==STOP)throw e}
+}
+function sit(){
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(ac&&ac.resume)ac.resume();
+  gen++;practice=cfg.coach!=='off';score={ok:0,all:0};
+  speed=+cfg.spd;round=0;pot=0;fast=false;best=null;wins=0;
+  if(cfg.chips<=0)cfg.chips=1000;
+  const G=GAMES[cfg.game],n=Math.min(cfg.bots,G.max);
+  seats=[{name:'คุณ',chips:practice?1000:cfg.chips,cards:[],bet:0,tilt:1,mood:0,st:freshStats(),took:[]}];
+  for(let i=0;i<n;i++)seats.push(newFolk());
+  if(cfg.game==='bj'){dealer=Math.ceil(n/2);Object.assign(seats[dealer],{name:'ดีลเลอร์',face:'🎩',house:true,p:null,chips:100000})}
+  else dealer=cfg.game==='pd'?(cfg.dealer==='me'?0:1):rnd(seats.length);
+  startChips=seats[0].chips;
+  $('game').className=cfg.game+(practice?' train':'');$('coach').hidden=!practice;
+  if(practice)coachSay('ครูนั่งอยู่ข้าง ๆ',cfg.coach==='show'?'ถึงตาเราเมื่อไรจะบอกว่าควรทำอะไร เพราะอะไร':'ตัดสินใจเองก่อน แล้วค่อยดูเฉลย');
+  $('lobby').hidden=$('end').hidden=true;$('acts').replaceChildren();
+  buildTable();clearTable();
+  say(cfg.game==='pd'?(dealer?seats[dealer].name+' เป็นเจ้ามือ':'คุณเป็นเจ้ามือ'):'นั่งครบวงแล้ว');save();table();
+}
+async function begin(){
+  if(cfg.coach!=='off'&&!cfg.seen[cfg.game]){cfg.seen={...cfg.seen,[cfg.game]:1};save();await lesson(cfg.game)}
+  sit();
+}
+function ending(bust){
+  const net=seats[0].chips-startChips;
+  $('eh').textContent=bust?'หมดตัก!':'ลุกจากวง?';
+  $('en').textContent=(net>0?'+':net<0?'−':'')+fmt(Math.abs(net));$('en').className='big3 '+(net>0?'good':net<0?'bad':'');
+  $('ep').textContent=`เล่นไป ${round} ตา ได้ ${wins} ตา`+(best?` ตาที่ได้เยอะสุด +${fmt(best.m)} (${best.name})`:'')
+    +(practice&&score.all?` ตัดสินใจตรงกับครู ${score.ok} จาก ${score.all} ครั้ง (${pct(score.ok/score.all)})`:'');
+  $('eGo').textContent=bust?(practice?'เริ่มฝึกใหม่':'ยืมเพื่อน 1,000 เล่นต่อ'):'เล่นต่อ';
+  $('eGo').onclick=()=>{if(bust){if(!practice)cfg.chips=1000;sit()}else $('end').hidden=true};
+  $('eBack').textContent=bust?'พอก่อน':'ลุกเลย';
+  $('eBack').onclick=()=>{gen++;if(bust&&!practice)seats[0].chips=1000;save();seats=[];lobby()};
+  $('end').hidden=false;
+}
+function lobby(){
+  $('end').hidden=true;$('lobby').hidden=false;$('acts').replaceChildren();
+  $('purse').textContent='มีชิป '+fmt(cfg.chips)+' ใช้ต่อกันได้ทุกวง';
+  document.querySelectorAll('#games button').forEach(b=>{b.classList.toggle('on',b.dataset.g===cfg.game);b.setAttribute('aria-pressed',b.dataset.g===cfg.game)});
+  document.querySelectorAll('[data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(cfg.game));
+  document.querySelectorAll('#oCoach button').forEach(b=>{b.classList.toggle('on',b.dataset.v===cfg.coach);b.setAttribute('aria-pressed',b.dataset.v===cfg.coach)});
+  $('coachNote').textContent={off:'เล่นด้วยชิปของเรา ไม่มีคำแนะนำ',show:'ครูบอกทุกตาว่าควรทำอะไร ใช้ชิปฝึก ไม่กระทบชิปจริง',quiz:'เราเลือกก่อน ครูเฉลยทีหลัง ใช้ชิปฝึก ไม่กระทบชิปจริง'}[cfg.coach];
+  $('anteL').textContent=cfg.game==='pk'?'สมอลบลายด์':cfg.game==='mx'?'ลงกองคนละ':'ค่าต๋ง';
+  const m=GAMES[cfg.game].max;$('oBots').replaceChildren(...Array.from({length:m},(_,k)=>new Option(cfg.game==='bj'?(k?'เรา + เพื่อน '+k:'เรากับดีลเลอร์'):'เรา + บอท '+(k+1),k+1)));
+  $('oBots').value=Math.min(cfg.bots,m);
+}
+$('games').append(...Object.entries(GAMES).map(([k,g])=>{const b=el('button');b.dataset.g=k;b.append(el('b','',g.name),el('span','',g.sub));b.onclick=()=>{cfg.game=k;save();lobby()};return b}));
+document.querySelectorAll('#oCoach button').forEach(b=>b.onclick=()=>{cfg.coach=b.dataset.v;save();lobby()});
+for(const [id,k] of [['oBots','bots'],['oDealer','dealer'],['oRot','rot'],['oAnte','ante'],['oDeal','deal'],['oSpd','spd']]){
+  $(id).value=cfg[k];$(id).onchange=e=>{cfg[k]=k==='bots'?+e.target.value:e.target.value;save()};
+}
+const sndLabel=()=>{$('snd').textContent=cfg.sound?'เสียง: เปิด':'เสียง: ปิด'};
+$('snd').onclick=()=>{cfg.sound=!cfg.sound;sndLabel();save()};
+$('leave').onclick=()=>ending(false);
+$('sit').onclick=begin;$('how').onclick=()=>lesson(cfg.game);
+$('refill').onclick=()=>{cfg.chips=1000;seats=[];save();lobby()};
+sndLabel();lobby();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');

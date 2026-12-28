@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#23140f">
-<title>วงไพ่: ป็อกเด้ง + เก้าเก</title>
+<title>วงไพ่</title>
 <style>
 :root{--room:#23140f;--mat:#1d5a4a;--mat2:#195041;--straw:#e3bd6c;--red:#a83a2c;--ink:#fff6e4;--dim:#d9c8a8;--card:#fffdf6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -77,7 +77,7 @@ border:solid var(--red);border-width:6px 0;box-shadow:inset 0 5px 0 var(--straw)
 .sheet h1{font-size:26px;margin:0 0 4px}
 .sheet p{color:var(--dim);margin:0 0 16px}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.games button{text-align:left;background:#38241a;border:2px solid #59402f;border-radius:14px;padding:14px;min-height:112px}
+.games button{text-align:left;color:var(--ink);background:#38241a;border:2px solid #59402f;border-radius:14px;padding:11px 13px;min-height:84px}
 .games button.on{border-color:var(--straw);background:var(--mat)}
 .games b{display:block;font-size:20px}.games span{font-size:13px;color:var(--dim)}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #452e22}
@@ -86,8 +86,32 @@ border:solid var(--red);border-width:6px 0;box-shadow:inset 0 5px 0 var(--straw)
 .ghost{width:100%;min-height:46px;border:1px solid #59402f;border-radius:13px;background:none;margin-top:10px}
 details{margin-top:16px;color:var(--dim);font-size:14px}summary{color:var(--ink);padding:6px 0;cursor:pointer}
 .big3{font-size:34px;font-weight:800;margin:8px 0;font-variant-numeric:tabular-nums}
-#end{background:#120a07e8;display:grid;place-items:center}
-#end>div{background:#38241a;border-radius:18px;padding:20px;width:100%;max-width:360px;text-align:center}
+.pop{background:#120a07e8;display:grid;place-items:center}
+.pop>div{background:#38241a;border-radius:18px;padding:20px;width:100%;max-width:360px;text-align:center}
+.btn .av::after{content:'D';position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--card);color:#222;font-size:11px;font-weight:800;display:grid;place-items:center}
+.seat{cursor:pointer}
+.hc.many .m{margin-right:-13px}
+#hand.many{gap:4px}#hand.many .big{width:min(98px,calc((100vw - 48px)/6));height:auto;aspect-ratio:100/140;align-self:flex-start}
+#hand .big{transition:transform .12s}
+.big.pair1{box-shadow:0 7px 0 #e3bd6c}.big.pair2{box-shadow:0 7px 0 #6fc3e0}.big.pair3{box-shadow:0 7px 0 #a7f3a0}
+.big.pickme{cursor:pointer}.big.sel{transform:translateY(-12px)}
+.big .mk{position:absolute;left:0;right:0;bottom:0;background:#23140fe0;color:#fff6e4;font-size:11px;text-align:center;border-radius:0 0 9px 9px;font-weight:700}
+#board{display:flex;justify-content:center;gap:1px;min-height:0}
+#board .m{width:28px;margin:0}
+#board .slot{font-size:11px;font-weight:700;margin:0 7px}#board .slot .m{width:36px;height:50px;margin:0 auto 2px}
+.pk #deck,.mx #deck{width:20px;height:28px}
+#coach{margin:5px 8px 0;background:#fff6e4;color:#2a1a08;border-radius:11px;padding:7px 10px;font-size:13px;min-height:58px;flex:none;position:relative}
+#coach b{display:block;font-size:14px}#coach .ok{color:#14693a}#coach .no{color:#a83a2c}
+#coach button{float:right;border:0;border-radius:8px;background:#1d5a4a;color:#fff;min-height:40px;padding:0 12px;font-weight:700;margin-left:8px}
+.train .big{width:82px;height:115px}.train #hand{height:120px}
+.col{display:block}.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.seg button{min-height:44px;border:2px solid #59402f;border-radius:10px;background:#38241a;font-size:14px;padding:0 4px}.seg button.on{border-color:var(--straw);background:var(--mat)}
+#coachNote,.foot{font-size:13px;margin:6px 0 4px}
+.games button.on span{color:var(--ink)}
+#infoB{text-align:left}#infoB h2{margin:0 0 6px}#infoB p{color:var(--ink);margin:0 0 10px}#infoB .hc{margin:6px 0 12px;height:auto;flex-wrap:wrap}
+#infoB .ln{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #59402f;padding:5px 0;font-size:14px}#infoB .ln .hc{margin:0;flex-wrap:nowrap}#infoB .ln .m{width:24px;height:34px;font-size:12px;margin-right:2px}#infoB .ln .m svg{width:10px;height:10px}
+@media (max-height:680px){.train .big{width:64px;height:90px}.train #hand{height:96px}}
+@media (max-height:640px){#mat{min-height:236px}.train .big{width:52px;height:73px}.train #hand{height:78px}.train #hand.many .big{width:50px}}
 @media (max-height:640px){.big{width:80px;height:113px}#hand{height:116px}#acts{min-height:104px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -102,492 +126,38 @@ details{margin-top:16px;color:var(--dim);font-size:14px}summary{color:var(--ink)
 
 <div id="game">
   <div id="bar"><b id="title"></b><button id="snd"></button><button id="leave">ลุกจากวง</button></div>
-  <div id="mat"><div id="seats"></div><div id="mid"><div id="deck" class="back"></div><div id="pot"></div><div id="msg" aria-live="polite"></div></div></div>
+  <div id="mat"><div id="seats"></div><div id="mid"><div id="deck" class="back"></div><div id="board"></div><div id="pot"></div><div id="msg" aria-live="polite"></div></div></div>
+  <div id="coach" hidden></div>
   <div id="me"><div id="meinfo"><span id="mename">คุณ</span><span id="metag"></span><span class="c" id="mechips"></span></div><div id="hand"></div></div>
   <div id="acts"></div>
 </div>
 
 <div id="lobby" class="sheet"><div>
   <h1>วันนี้เล่นวงไหน</h1><p id="purse"></p>
-  <div class="games"><button data-g="pd"><b>ป็อกเด้ง</b><span>วัดกับเจ้ามือ จั่วได้หนึ่งใบ</span></button><button data-g="kk"><b>เก้าเก</b><span>ลงกองกลาง เกทับ บลัฟ หรือหมอบ</span></button></div>
+  <div class="games" id="games"></div>
+  <div class="opt col"><span>โหมดฝึกสอน</span><div class="seg" id="oCoach"><button data-v="off">เล่นจริง</button><button data-v="show">ครูบอกเลย</button><button data-v="quiz">คิดเองก่อน</button></div></div>
+  <p id="coachNote"></p>
   <label class="opt">คนในวง<select id="oBots"></select></label>
-  <label class="opt pd">เจ้ามือคนแรก<select id="oDealer"><option value="me">เรา</option><option value="bot">บอท</option></select></label>
-  <label class="opt pd">เปลี่ยนเจ้า<select id="oRot"><option value="3">ทุก 3 ตา</option><option value="1">ทุกตา</option><option value="0">ไม่เปลี่ยน</option></select></label>
-  <label class="opt kk">ค่าต๋ง<select id="oAnte"><option>5</option><option>10</option><option>20</option></select></label>
-  <label class="opt kk">แจกไพ่<select id="oDeal"><option value="3">3 ใบรวด</option><option value="2">2 ใบ เกก่อน แล้วใบที่ 3</option></select></label>
+  <label class="opt" data-for="pd">เจ้ามือคนแรก<select id="oDealer"><option value="me">เรา</option><option value="bot">บอท</option></select></label>
+  <label class="opt" data-for="pd">เปลี่ยนเจ้า<select id="oRot"><option value="3">ทุก 3 ตา</option><option value="1">ทุกตา</option><option value="0">ไม่เปลี่ยน</option></select></label>
+  <label class="opt" data-for="kk pk mx"><span id="anteL"></span><select id="oAnte"><option>5</option><option>10</option><option>20</option></select></label>
+  <label class="opt" data-for="kk">แจกไพ่<select id="oDeal"><option value="3">3 ใบรวด</option><option value="2">2 ใบ เกก่อน แล้วใบที่ 3</option></select></label>
   <label class="opt">ความเร็ว<select id="oSpd"><option value="1.35">ช้า ลุ้นนาน ๆ</option><option value="1">ปกติ</option><option value="0.55">เร็ว</option></select></label>
   <button class="go" id="sit">นั่งลงวง</button>
+  <button class="ghost" id="how">วิธีเล่นเกมนี้</button>
   <button class="ghost" id="refill">เริ่มชิปใหม่ที่ 1,000</button>
-  <details><summary>กติกาป็อกเด้ง</summary>A = 1, 10 J Q K = 0 นับหลักหน่วย<br>ป๊อก 9 › ป๊อก 8 › ตอง › สเตรทฟลัช › เรียง › เซียน › แต้ม<br>ตอง/สเตรทฟลัช 5 เด้ง, เรียง/เซียน/สามใบดอกเดียวกัน 3 เด้ง, สองใบดอกเดียวกันหรือคู่ 2 เด้ง จ่ายตามเด้งของมือที่ชนะ<br>เจ้าชิปไม่พอจ่าย ได้เท่าที่เจ้ามี</details>
-  <details><summary>กติกาเก้าเก</summary>ทุกคนลงค่าต๋ง ได้ไพ่ 3 ใบ แล้วผลัดกันผ่าน ตาม เก หรือหมอบ คนที่เหลือเปิดวัดกัน ไพ่ใหญ่สุดกินกอง<br>ตอง (ตอง 3 ใหญ่สุด) › สเตรทฟลัช › เรียง › เซียน › สี › แต้ม<br>เท่ากันดูไพ่ใบสูงสุด แล้วดูดอก โพดำ › โพแดง › ข้าวหลามตัด › ดอกจิก</details>
-  <details><summary>ทั้งสองเกม</summary>เรียง Q-K-A ใหญ่สุด A-2-3 ไม่นับเป็นเรียง ชิปใช้เล่นในเกมเท่านั้น</details>
+  <p class="foot">ชิปใช้เล่นในเกมเท่านั้น แตะที่ตัวบอทระหว่างเล่นเพื่อดูนิสัย</p>
 </div></div>
-<div id="end" class="sheet" hidden><div><h2 id="eh"></h2><div class="big3" id="en"></div><p id="ep"></p><button class="go" id="eGo"></button><button class="ghost" id="eBack"></button></div></div>
+<div id="info" class="sheet pop" hidden><div><div id="infoB"></div><button class="go" id="infoGo">ปิด</button><button class="ghost" id="infoSkip" hidden>ข้าม</button></div></div>
+<div id="end" class="sheet pop" hidden><div><h2 id="eh"></h2><div class="big3" id="en"></div><p id="ep"></p><button class="go" id="eGo"></button><button class="ghost" id="eBack"></button></div></div>
 
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)],fmt=n=>n.toLocaleString('en-US');
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-/* ---------- ค่าที่จำไว้ ---------- */
-const KEY='wongpai';
-let cfg={game:'pd',bots:4,dealer:'bot',rot:'3',ante:'10',deal:'3',spd:'1',sound:true,chips:1000,bet:10};
-try{
-  const old=JSON.parse(localStorage.getItem('pokdeng-game'));
-  if(old&&old.chips&&old.chips[0]>0)cfg.chips=old.chips[0];
-  Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)));
-}catch(e){}
-const save=()=>{if(seats[0])cfg.chips=seats[0].chips;try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
-
-/* ---------- ไพ่และการนับ ---------- */
-const RANK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-function newDeck(){
-  const d=[];for(let s=0;s<4;s++)for(let r=1;r<14;r++)d.push({r,s});
-  for(let i=51;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}
-  return d;
-}
-const points=h=>h.reduce((a,c)=>a+(c.r<10?c.r:0),0)%10;
-function shape(h){
-  const r=h.map(c=>c.r).sort((a,b)=>a-b),qka=r[0]===1&&r[1]===12&&r[2]===13;
-  return{r,flush:h.every(c=>c.s===h[0].s),tong:r[0]===r[2],run:qka||(r[1]===r[0]+1&&r[2]===r[1]+1&&r[0]!==1),
-    sien:r[0]>10,high:r[0]===1?14:r[2]};
-}
-function pdHand(h){
-  const p=points(h);
-  if(h.length===2){
-    const deng=h[0].s===h[1].s||h[0].r===h[1].r?2:1;
-    return p>=8?{v:p===9?900:800,deng,name:'ป๊อก '+p,pok:true}:{v:p,deng,name:p?p+' แต้ม':'บอด'};
-  }
-  const s=shape(h);
-  if(s.tong)return{v:700+s.high,deng:5,name:'ตอง '+RANK[s.r[0]]};
-  if(s.run&&s.flush)return{v:600+s.high,deng:5,name:'สเตรทฟลัช'};
-  if(s.run)return{v:500+s.high,deng:3,name:'เรียง'};
-  if(s.sien)return{v:400,deng:3,name:'เซียน'};
-  return{v:p,deng:s.flush?3:1,name:p?p+' แต้ม':'บอด'};
-}
-function kkHand(h){
-  if(h.length<3)return{v:0,name:points(h)+' แต้ม'};
-  const s=shape(h),p=points(h);
-  const top=Math.max(...h.map(c=>(c.r===1?14:c.r)*4+3-c.s));
-  const mk=(cat,main,name)=>({v:cat*1e6+main*1e3+top,name});
-  if(s.tong)return mk(6,s.r[0]===3?99:s.high,'ตอง '+RANK[s.r[0]]);
-  if(s.run&&s.flush)return mk(5,s.high,'สเตรทฟลัช');
-  if(s.run)return mk(4,s.high,'เรียง');
-  if(s.sien)return mk(3,0,'เซียน');
-  if(s.flush)return mk(2,0,'สี');
-  return mk(1,p,p?p+' แต้ม':'บอด');
-}
-const judge=h=>cfg.game==='pd'?pdHand(h):kkHand(h);
-
-/* ---------- วาดไพ่ ---------- */
-const PIP=(()=>{const L=29,C=50,R=71,lr=(...y)=>y.flatMap(v=>[[L,v],[R,v]]),c=(...y)=>y.map(v=>[C,v]);
-return{2:c(28,112),3:c(28,70,112),4:lr(28,112),5:[...lr(28,112),...c(70)],6:lr(28,70,112),7:[...lr(28,70,112),...c(49)],
-8:[...lr(28,70,112),...c(49,91)],9:[...lr(28,56,84,112),...c(70)],10:[...lr(28,56,84,112),...c(42,98)]}})();
-const red=c=>c.s===1||c.s===2;
-function faceSVG(c){
-  const u=(x,y,w,flip)=>`<use href="#s${c.s}" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}"${flip?` transform="rotate(180 ${x} ${y})"`:''}/>`;
-  let b='';
-  if(c.r===1)b=u(50,70,46);
-  else if(c.r<11)b=PIP[c.r].map(([x,y])=>u(x,y,19,y>70)).join('');
-  else b=`<rect x="20" y="17" width="60" height="106" rx="4" fill="#f3dfae" stroke="currentColor" stroke-width="2.5"/>${u(34,32,16)}${u(66,108,16,true)}<text x="50" y="87" text-anchor="middle" font-size="48" font-weight="800" font-family="Georgia,serif">${RANK[c.r]}</text>`;
-  const ix=`<g class="ix"><text x="10" y="18" text-anchor="middle" font-size="${c.r===10?14:17}" font-weight="800">${RANK[c.r]}</text>${u(10,27,11)}<g transform="rotate(180 50 70)"><text x="10" y="18" text-anchor="middle" font-size="${c.r===10?14:17}" font-weight="800">${RANK[c.r]}</text>${u(10,27,11)}</g></g>`;
-  return `<svg viewBox="0 0 100 140" fill="currentColor" role="img" aria-label="ไพ่">${b}${ix}</svg>`;
-}
-function bigCard(c,open){
-  const e=el('div','big '+(open?(red(c)?'red ':'')+'flip':'back'));
-  if(open)e.innerHTML=faceSVG(c);else e.style.color='#1b1b1b';
-  return e;
-}
-function miniCard(c,open){
-  if(!open)return el('div','m back');
-  const e=el('div','m flip'+(red(c)?' red':''));
-  e.innerHTML=`${RANK[c.r]}<svg fill="currentColor"><use href="#s${c.s}"/></svg>`;
-  return e;
-}
-
-/* ---------- เสียง ---------- */
-let ac=null;
-function tone(f,t=0,d=.12,g=.08,type='sine'){
-  if(!cfg.sound||!ac)return;
-  const o=ac.createOscillator(),v=ac.createGain(),at=ac.currentTime+t;
-  o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,at);v.gain.exponentialRampToValueAtTime(.0001,at+d);
-  o.connect(v).connect(ac.destination);o.start(at);o.stop(at+d);
-}
-function swish(){
-  if(!cfg.sound||!ac)return;
-  const n=ac.sampleRate*.06|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2*.16;
-  const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();
-}
-const snd={card:swish,chip:()=>{tone(2100,0,.05,.05,'triangle');tone(2700,.05,.06,.05,'triangle')},
-  win:()=>[523,659,784].forEach((f,i)=>tone(f,i*.09,.22)),lose:()=>[300,230].forEach((f,i)=>tone(f,i*.14,.25)),
-  drum:()=>tone(85,0,.16,.22),wow:()=>[659,784,988,1319].forEach((f,i)=>tone(f,i*.07,.25))};
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-
-/* ---------- โต๊ะ ---------- */
-const FOLK=[['ป้าแดง','👵',.2,.05],['ลุงชัย','👴',.5,.12],['เจ๊หมวย','💁‍♀️',.35,.2],['ไอ้ตี๋','😎',.75,.3],['น้าเปี๊ยก','🧔',.6,.15],['นุ่น','👧',.3,.1],['บอย','🧢',.8,.25],['ช่างหนุ่ย','👷',.45,.08],['พี่ก้อย','👩‍🦰',.55,.22],['เฮียเล้ง','🤵',.4,.28]]; // ชื่อ หน้า ใจถึง บลัฟ
-const SPOT={1:[[.5,0]],2:[[.1,0],[.9,0]],3:[[0,.45],[.5,0],[1,.45]],4:[[0,.65],[.12,0],[.88,0],[1,.65]],
-5:[[0,.85],[0,.3],[.5,0],[1,.3],[1,.85]],6:[[0,1],[0,.5],[.12,0],[.88,0],[1,.5],[1,1]],7:[[0,1],[0,.5],[0,0],[.5,0],[1,0],[1,.5],[1,1]]};
-let seats=[],deck=[],gen=0,round=0,dealer=0,pot=0,startChips=0,fast=false,best=null,wins=0;
-const STOP=Symbol('stop');
-let speed=1;
-async function wait(ms){
-  const g=gen;await new Promise(r=>setTimeout(r,ms*speed*(fast?.4:1)));
-  if(g!==gen)throw STOP;
-}
-function newFolk(){
-  const used=seats.map(s=>s&&s.name),f=pick(FOLK.filter(x=>!used.includes(x[0])));
-  return{name:f[0],face:f[1],nerve:f[2],bluff:f[3],chips:600+rnd(9)*100,cards:[],open:false,bet:0,tilt:1};
-}
-function buildTable(){
-  $('seats').replaceChildren();
-  seats.forEach((s,i)=>{
-    if(!i){s.box=$('me');s.hc=$('hand');s.tag=$('metag');s.cash=$('mechips');return}
-    const [x,y]=SPOT[seats.length-1][i-1],b=el('div','seat');
-    b.style.left=`calc((100% - 108px)*${x})`;b.style.top=`calc((100% - 98px)*${y})`;
-    const w=el('div','who');s.av=el('div','av');s.nm=el('div','nm');s.nt=document.createTextNode('');s.cash=el('span');
-    s.nm.append(s.nt,s.cash);w.append(s.av,s.nm);
-    s.hc=el('div','hc');s.tag=el('div','tag');b.append(w,s.hc,s.tag);s.box=b;$('seats').append(b);
-  });
-  refresh();
-}
-function refresh(){
-  seats.forEach((s,i)=>{
-    if(i){s.nt.data=s.name;s.av.textContent=s.face}
-    s.cash.textContent='🪙 '+fmt(Math.max(0,s.chips));
-    s.box.classList.toggle('crown',cfg.game==='pd'&&i===dealer);
-  });
-  $('mename').textContent=(cfg.game==='pd'&&dealer===0?'👑 ':'')+'คุณ';
-  $('pot').textContent=cfg.game==='kk'&&pot?'กอง '+fmt(pot):'';
-  $('title').textContent=(cfg.game==='pd'?'ป็อกเด้ง':'เก้าเก')+(round?' · ตาที่ '+round:'');
-}
-const say=t=>{$('msg').textContent=t};
-function turn(i){seats.forEach((s,k)=>s.box.classList.toggle('turn',k===i))}
-function tag(i,t,cls=''){const e=seats[i].tag;e.textContent=t;e.className=(i?'tag ':'')+cls}
-function talk(i,lines,p=1){
-  if(!i||Math.random()>p)return;
-  const s=seats[i];if(s.bub)s.bub.remove();
-  const b=s.bub=el('div','say',Array.isArray(lines)?pick(lines):lines);s.box.append(b);
-  setTimeout(()=>b.remove(),1700*Math.max(.5,speed));
-}
-function paint(i){
-  const s=seats[i];
-  s.hc.replaceChildren(...s.cards.map(c=>i?miniCard(c,s.open||c.up):bigCard(c,c.up)));
-}
-function clearTable(){
-  seats.forEach((s,i)=>{s.cards=[];s.open=false;s.bet=0;s.fold=false;s.won=0;s.box.classList.remove('out','fold');tag(i,'');paint(i)});
-  turn(-1);deck=newDeck();
-}
-function fly(from,to,cls,text,ms=260){
-  if(calm||speed===0)return Promise.resolve();
-  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),e=el('div','fly '+cls,text);
-  document.body.append(e);
-  const at=r=>`translate(${r.left+r.width/2-15}px,${r.top+r.height/2-21}px)`;
-  const an=e.animate([{transform:at(a)},{transform:at(b)}],{duration:ms*speed*(fast?.4:1),easing:'ease-out',fill:'forwards'});
-  return an.finished.catch(()=>{}).then(()=>e.remove());
-}
-async function give(i){
-  const c=deck.pop();snd.card();
-  await fly($('deck'),seats[i].hc,'m back','',230);await wait(20);
-  seats[i].cards.push(c);
-  seats[i].hc.append(i?miniCard(c,false):bigCard(c,false));
-}
-const who=(from,n=seats.length)=>Array.from({length:n},(_,k)=>(from+k)%n);
-async function dealRound(from,n){for(let k=0;k<n;k++)for(const i of who(from))await give(i)}
-async function money(a,b){snd.chip();await fly(a,b,'','🪙',340)}
-const spot=i=>i?seats[i].av:$('mechips');
-
-/* ---------- ปุ่มของเรา ---------- */
-function ask(list){
-  return new Promise(res=>{
-    $('acts').replaceChildren(...list.map(o=>{
-      const b=el('button',o.c||'',o.t);
-      b.onclick=()=>{if(o.keep)return o.keep();$('acts').replaceChildren();res(o.v)};
-      return b;
-    }));
-  });
-}
-/* บี้ไพ่: ลากหลังไพ่ออกเอง ยังไม่เห็นเลขมุมจนกว่าจะเปิดสุด */
-async function peek(k){
-  const s=seats[0],c=s.cards[k],old=s.hc.children[k],card=bigCard(c,true);
-  card.className='big hide'+(red(c)?' red':'');
-  const cov=el('div','cover back');card.append(cov);old.replaceWith(card);
-  const g=gen;
-  await new Promise(res=>{
-    let x=0,y=0,on=false,done=false;
-    const open=(dx,dy)=>{
-      if(done)return;done=true;c.up=true;card.classList.remove('hide');$('acts').replaceChildren();
-      const end=()=>{cov.remove();res()};snd.card();buzz(20);
-      if(calm||speed===0||!cov.animate)return end();
-      cov.animate([{transform:cov.style.transform||'none',opacity:1},{transform:`translate(${dx*3}px,${dy*3}px) rotate(12deg)`,opacity:0}],{duration:220}).onfinish=end;
-    };
-    cov.onpointerdown=e=>{on=true;x=e.clientX;y=e.clientY;cov.setPointerCapture(e.pointerId);cov.classList.add('drag');cov.style.transition=''};
-    cov.onpointermove=e=>{
-      if(!on||done)return;const dx=e.clientX-x,dy=e.clientY-y;
-      cov.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*.04}deg)`;
-      if(Math.hypot(dx/card.offsetWidth,dy/card.offsetHeight)>.8){on=false;open(dx,dy)}
-    };
-    cov.onpointerup=cov.onpointercancel=()=>{if(done)return;on=false;cov.style.transition='transform .2s';cov.style.transform='';cov.classList.remove('drag')};
-    ask([{t:'เปิดเลย',v:1,c:'wide'}]).then(()=>open(60,-40));
-  });
-  if(g!==gen)throw STOP;
-  tag(0,judge(s.cards.filter(q=>q.up)).name);
-}
-async function myCards(squeezeFrom){ // ใบแรก ๆ หงายให้ ใบสุดท้ายลุ้นเอง
-  const s=seats[0];
-  for(let k=0;k<s.cards.length;k++){
-    if(s.cards[k].up)continue;
-    if(k<squeezeFrom){s.cards[k].up=true;s.hc.children[k].replaceWith(bigCard(s.cards[k],true));snd.card();await wait(260)}
-    else{say('บี้ไพ่ใบนี้ ค่อย ๆ ลาก');await peek(k)}
-  }
-  tag(0,judge(s.cards).name);say('');
-}
-async function reveal(i,slow){
-  const s=seats[i];if(!i||s.open)return;
-  for(let k=0;k<s.cards.length;k++){
-    const last=k===s.cards.length-1;
-    if(slow&&last){snd.drum();await wait(420);snd.drum();await wait(420)}
-    s.cards[k].up=true;s.hc.children[k].replaceWith(miniCard(s.cards[k],true));snd.card();await wait(slow?300:140);
-  }
-  s.open=true;
-}
-const pdName=e=>e.name+(e.deng>1?' '+e.deng+' เด้ง':'');
-
-/* ---------- ป็อกเด้ง ---------- */
-async function myBet(){
-  const s=seats[0];
-  if(dealer===0)return void await ask([{t:round>1?'สับไพ่ แจกตาต่อไป':'สับไพ่ แจกเลย',v:1,c:'main wide'}]);
-  cfg.bet=Math.min(cfg.bet,s.chips);
-  for(;;){
-    const opts=[5,10,20,50,100].filter(v=>v<=s.chips);
-    const v=await ask([...opts.map(v=>({t:v,v,c:v===cfg.bet?'on':''})),{t:'หมด',v:s.chips,c:cfg.bet===s.chips?'on':''},{t:'ลง '+fmt(cfg.bet)+' แจกไพ่',v:0,c:'main wide'}]);
-    if(!v)return;cfg.bet=v;snd.chip();
-  }
-}
-const pdDraw=h=>{const p=points(h),d=pdHand(h).deng;return p<=3||(p===4&&(d===1||Math.random()<.5))||(p===5&&d===1&&Math.random()<.3)};
-async function playPD(){
-  const D=dealer,order=who(D+1).slice(0,-1);
-  await myBet();clearTable();round++;refresh();say(D?seats[D].name+' เป็นเจ้ามือ':'คุณเป็นเจ้ามือ');
-  for(const i of order){
-    const s=seats[i];
-    if(i){const base=pick(s.nerve>.55?[20,50,50,100]:[10,10,20,50]);s.bet=Math.min(base*s.tilt,s.chips);if(s.tilt>1)talk(i,['ทบ!','ขอคืนทุน','ตานี้ต้องได้'],.7)}
-    else s.bet=Math.min(cfg.bet,s.chips);
-    tag(i,'ลง '+fmt(s.bet));snd.chip();await wait(130);
-  }
-  await dealRound(D+1,2);
-  await myCards(1);
-  // เปิดป๊อก
-  const poks=order.filter(i=>pdHand(seats[i].cards).pok);
-  for(const i of poks){
-    if(i){talk(i,['ป๊อกจ้า!','มาแล้ว ป๊อก!','จั่วไม่ต้อง!']);await reveal(i)}else say('คุณได้ป๊อก!');
-    tag(i,pdName(pdHand(seats[i].cards)),'good');snd.wow();await wait(650);
-  }
-  const dPok=pdHand(seats[D].cards).pok;
-  if(!dPok){
-    for(const i of [...order.filter(i=>!poks.includes(i)),D]){
-      turn(i);
-      if(!i){
-        say(D?'จั่วหรืออยู่':'ตาเจ้ามือ จั่วหรืออยู่');buzz(15);
-        if(await ask([{t:'อยู่',v:0},{t:'จั่ว',v:1,c:'main'}])){await give(0);await myCards(2)}
-        continue;
-      }
-      const s=seats[i];say(s.name+(i===D?' (เจ้า)':'')+' กำลังลุ้น');await wait(500+rnd(600));
-      if(pdDraw(s.cards)){talk(i,['จั่ว','ขอใบนึง','เอามาอีกใบ','ขอเลขสวย ๆ']);await give(i);await wait(380);talk(i,['โอ๊ย','เฮ้ย!','พอได้','อืม...','เจ๊งละ'],.45)}
-      else talk(i,['อยู่','พอแล้ว','ไม่เอา']);
-      await wait(380);
-    }
-  }else{say('เจ้ามือป๊อก!');snd.wow();buzz([30,40,30]);await wait(500)}
-  turn(D);
-  if(D){say('เจ้าเปิดไพ่...');await wait(400);await reveal(D,true)}
-  const de=pdHand(seats[D].cards);tag(D,pdName(de));if(D)say('เจ้าได้ '+pdName(de));await wait(700);
-  // คิดเงินก่อน เจ้าจ่ายไม่เกินที่มี
-  const net={};let purse=seats[D].chips;
-  for(const i of order){const e=pdHand(seats[i].cards);net[i]=e.v>de.v?seats[i].bet*e.deng:e.v<de.v?-Math.min(seats[i].bet*de.deng,seats[i].chips):0;if(net[i]<0)purse-=net[i]}
-  let broke=false,dn=0;
-  for(const i of order)if(net[i]>0){if(net[i]>purse){net[i]=purse;broke=true}purse-=net[i]}
-  for(const i of order){
-    const s=seats[i],e=pdHand(s.cards),n=net[i];turn(i);
-    await reveal(i,!D);
-    if(!i)tag(0,pdName(e));
-    await wait(200);
-    s.chips+=n;seats[D].chips-=n;dn-=n;s.won=n;
-    if(n)await money(spot(n>0?D:i),spot(n>0?i:D));
-    tag(i,(i?e.name+' ':pdName(e)+' ')+(n>0?'+'+fmt(n):n<0?'−'+fmt(-n):e.v>de.v?'เจ้าหมด':'เจ๊า'),n>0?'good':n<0?'bad':'');
-    refresh();
-    if(n<0)talk(i,['โห่','ซวยจริง','เจ้าแรงไป','เอาคืนตาหน้า'],.5);else if(n>0)talk(i,['รับทรัพย์','จ่ายมา!','เฮง ๆ'],.5);
-    s.tilt=n<0&&s.nerve>.5&&Math.random()<.5?Math.min(4,s.tilt*2):1;
-    await wait(300);
-  }
-  turn(-1);seats[D].won=dn;tag(D,pdName(de)+' '+(dn>0?'+'+fmt(dn):dn<0?'−'+fmt(-dn):''),dn>0?'good':dn<0?'bad':'');
-  const m=seats[0].won;finish(m,(broke?'เจ้าแตก! ':'')+(m>0?'คุณได้ '+fmt(m):m<0?'คุณเสีย '+fmt(-m):'คุณเจ๊า'));
-  if(+cfg.rot&&round%+cfg.rot===0){dealer=(D+1)%seats.length;await wait(900);refresh();say((dealer?seats[dealer].name:'คุณ')+' ขึ้นเป็นเจ้า')}
-}
-function finish(m,text){
-  say(text);if(m>0){snd.win();wins++;buzz([20,30,20,30,60])}else if(m<0)snd.lose();
-  const h=seats[0];if(h.cards.length&&m>0&&(!best||m>best.m))best={m,name:judge(h.cards).name};
-}
-
-/* ---------- เก้าเก ---------- */
-const SAMPLE=[];
-for(let i=0;i<1500;i++)SAMPLE.push(kkHand(newDeck().slice(0,3)).v);SAMPLE.sort((a,b)=>a-b);
-function strength(h){ // โอกาสชนะไพ่สุ่มหนึ่งมือ ดูจากไพ่ตัวเองเท่านั้น
-  const pc=v=>{let a=0,b=SAMPLE.length;while(a<b){const m=(a+b)>>1;SAMPLE[m]<v?a=m+1:b=m}return a/SAMPLE.length};
-  if(h.length===3)return pc(kkHand(h).v);
-  let t=0;const rest=newDeck().filter(c=>!h.some(q=>q.r===c.r&&q.s===c.s));
-  for(let i=0;i<50;i++)t+=pc(kkHand([...h,rest[i]]).v);return t/50;
-}
-function put(i,n){const s=seats[i];n=Math.min(n,s.chips);s.chips-=n;s.bet+=n;pot+=n;return n}
-const alive=()=>seats.map((_,i)=>i).filter(i=>!seats[i].fold);
-const KK={raiser:0,raises:0};
-function botMove(i,need,A){
-  const s=seats[i],opp=alive().length-1,p=strength(s.cards),eq=Math.pow(p,Math.max(1,opp*.75)),odds=need/(pot+need||1);
-  const nerve=s.nerve*.14-Math.min(.12,KK.raises*.03)-(need>s.chips*.4?.06:0);
-  if(s.chips>need&&KK.raises<4){
-    const strong=eq>.55-s.nerve*.1,sneaky=Math.random()<s.bluff*(need?.25:.55);
-    if((strong&&Math.random()<.75)||sneaky)return{raise:A*(eq>.8||sneaky?pick([2,5,5,10]):pick([2,2,5]))};
-  }
-  return!need||eq+nerve>odds?{call:true}:{fold:true};
-}
-async function betting(lead,A){
-  let high=Math.max(...seats.map(s=>s.bet)),todo=who(lead).filter(i=>!seats[i].fold&&seats[i].chips>0);
-  if(todo.length<2)return;
-  while(todo.length&&alive().length>1){
-    const i=todo.shift(),s=seats[i],need=Math.min(high-s.bet,s.chips);
-    if(!need&&!alive().some(k=>k!==i&&seats[k].chips>0))continue; // คนอื่นหมดตักแล้ว
-    turn(i);let mv;
-    if(i){
-      say(s.name+' คิดอยู่...');await wait(450+rnd(900));mv=botMove(i,need,A);
-    }else{
-      say(need?'ต้องตามอีก '+fmt(need):'ถึงตาคุณ');buzz(15);
-      const can=s.chips-need,rs=[2,5,10].map(k=>k*A).filter(v=>v<can);
-      const L=need?[{t:'หมอบ',v:{fold:true},c:'warn half'},{t:(need===s.chips?'หมดตัก ':'ตาม ')+fmt(need),v:{call:true},c:'main half'}]:[{t:'ผ่าน',v:{call:true},c:'main wide'}];
-      const rivals=alive().some(k=>k&&seats[k].chips>0);
-      if(can>0&&rivals)L.push(...rs.map(v=>({t:'เก '+v,v:{raise:v}})),{t:'เทหมด',v:{raise:can},c:'warn'});
-      mv=await ask(L);
-      // แถวบนหมอบ/ตาม แถวล่างเก
-    }
-    if(mv.fold){
-      s.fold=true;s.box.classList.add(i?'out':'fold');tag(i,'หมอบ','bad');talk(i,['หมอบ','ไม่สู้','ผ่านไปก่อน','ไพ่เน่า'],.8);snd.card();
-      if(!i)fast=true;
-    }else if(mv.raise){
-      put(i,need+mv.raise);high=Math.max(high,s.bet);KK.raiser=i;KK.raises++;
-      const all=s.chips===0;tag(i,(all?'เทหมด ':'เก ')+fmt(s.bet),'good');
-      talk(i,all?['หมดตัก!','เทหมด กล้าปะ']:['เก!','ทับอีก','กล้าตามปะ','ใครไหวตามมา'],1);
-      await money(spot(i),$('pot'));if(all){snd.drum();buzz(60)}
-      todo=who(i).slice(1).filter(k=>!seats[k].fold&&seats[k].chips>0);
-    }else{
-      if(need){put(i,need);tag(i,(s.chips?'ตาม ':'หมดตัก ')+fmt(s.bet));talk(i,['ตาม','ไม่กลัว','ขอดูหน่อย'],.5);await money(spot(i),$('pot'))}
-      else{tag(i,'ผ่าน');talk(i,['ผ่าน','เช็ค'],.4)}
-    }
-    refresh();await wait(330);
-  }
-  turn(-1);
-}
-async function playKK(){
-  const A=+cfg.ante;
-  await ask([{t:'ลงค่าต๋ง '+Math.min(A,seats[0].chips)+' แจกไพ่',v:1,c:'main wide'}]);
-  if(dealer>=seats.length)dealer=0;
-  clearTable();round++;pot=0;fast=false;KK.raises=0;KK.raiser=dealer;
-  const total=seats.map(s=>s.chips);
-  say('ลงค่าต๋งคนละ '+A);
-  for(const i of who(dealer)){put(i,A);tag(i,'ลง '+seats[i].bet);snd.chip();refresh();await wait(100)}
-  const two=cfg.deal==='2';
-  await dealRound(dealer,two?2:3);
-  await myCards(two?1:2);
-  await betting(dealer,A);
-  if(two&&alive().length>1){
-    say('แจกใบที่สาม');await wait(400);
-    for(const i of who(dealer))if(!seats[i].fold)await give(i);
-    if(!seats[0].fold)await myCards(2);
-    await betting(dealer,A);
-  }
-  let live=alive(),champ=live[0];
-  if(live.length>1){
-    say('เปิดไพ่วัดกัน');await wait(600);
-    let top=-1;const start=live.includes(KK.raiser)?KK.raiser:live[0];
-    for(const i of who(start).filter(i=>live.includes(i))){
-      turn(i);say((i?seats[i].name:'คุณ')+' เปิด...');await reveal(i,true);
-      const e=kkHand(seats[i].cards);tag(i,e.name);
-      if(e.v>top){top=e.v;champ=i;talk(i,['นี่ไง!','เจอนี่','สู้ได้ไหม'],.6);snd.wow()}else talk(i,['โธ่...','แพ้เฉย','อดเลย'],.7);
-      await wait(550);
-    }
-  }else if(champ&&Math.random()<.3){
-    talk(champ,strength(seats[champ].cards)<.5?['บลัฟจ้า 555','หลอกเฉย ๆ']:['ดีแล้วที่หมอบ']);await reveal(champ);tag(champ,kkHand(seats[champ].cards).name);await wait(500);
-  }
-  // แบ่งกอง คนเทหมดได้เฉพาะส่วนที่ลงถึง
-  const lv=[...new Set(seats.map(s=>s.bet))].sort((a,b)=>a-b);let prev=0;const got=seats.map(()=>0);
-  for(const L of lv){
-    const amt=seats.reduce((t,s)=>t+Math.max(0,Math.min(s.bet,L)-prev),0);
-    const el=live.filter(i=>seats[i].bet>=L);
-    const w=el.length?el.reduce((a,b)=>kkHand(seats[b].cards).v>kkHand(seats[a].cards).v?b:a):champ;
-    got[w]+=amt;prev=L;
-  }
-  for(const i of live)if(got[i]){await money($('pot'),spot(i));seats[i].chips+=got[i]}
-  pot=0;turn(champ);
-  seats.forEach((s,i)=>{s.won=s.chips-total[i];const nm=(s.open||(!i&&!s.fold))?kkHand(s.cards).name+' ':'';if(!s.fold)tag(i,nm+(s.won>0?'+'+fmt(s.won):s.won<0?'−'+fmt(-s.won):''),s.won>0?'good':'bad')});
-  dealer=champ;fast=false;refresh();
-  if(champ)talk(champ,['กินรวบ!','ขอบใจนะทุกคน','เฮง ๆ รวย ๆ']);
-  const m=seats[0].won;finish(m,champ?seats[champ].name+' กินกอง'+(m>0?' คุณได้คืน '+fmt(m):''):'คุณกินกอง +'+fmt(m));
-}
-
-/* ---------- วนเล่นไปเรื่อย ๆ ---------- */
-async function table(){
-  try{
-    for(;;){
-      await (cfg.game==='pd'?playPD():playKK());
-      save();
-      if(seats[0].chips<=0){await wait(1200);return ending(true)}
-      for(let i=1;i<seats.length;i++)if(seats[i].chips<=0){
-        talk(i,'หมดตูด กลับก่อน');await wait(1100);
-        const s=seats[i],n=newFolk();Object.assign(s,{name:n.name,face:n.face,nerve:n.nerve,bluff:n.bluff,chips:n.chips,tilt:1});
-        refresh();talk(i,['ขอเล่นด้วยคน','มา ๆ แจกเลย']);await wait(500);
-      }
-    }
-  }catch(e){if(e!==STOP)throw e}
-}
-function sit(){
-  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-  if(ac&&ac.resume)ac.resume();
-  gen++;speed=+cfg.spd;round=0;pot=0;fast=false;best=null;wins=0;
-  if(cfg.chips<=0)cfg.chips=1000;
-  seats=[{name:'คุณ',chips:cfg.chips,cards:[],bet:0,tilt:1,nerve:0}];
-  for(let i=0;i<cfg.bots;i++)seats.push(newFolk());
-  startChips=cfg.chips;dealer=cfg.game==='pd'?(cfg.dealer==='me'?0:1):rnd(seats.length);
-  $('lobby').hidden=$('end').hidden=true;$('acts').replaceChildren();
-  buildTable();clearTable();say(cfg.game==='pd'?(dealer?seats[dealer].name+' เป็นเจ้ามือ':'คุณเป็นเจ้ามือ'):'นั่งครบวงแล้ว');save();table();
-}
-function ending(bust){
-  const net=seats[0].chips-startChips;
-  $('eh').textContent=bust?'หมดตัก!':'ลุกจากวง?';
-  $('en').textContent=(net>0?'+':net<0?'−':'')+fmt(Math.abs(net));$('en').className='big3 '+(net>0?'good':net<0?'bad':'');
-  $('ep').textContent=`เล่นไป ${round} ตา ได้ ${wins} ตา`+(best?` ตาที่ได้เยอะสุด +${fmt(best.m)} (${best.name})`:'');
-  $('eGo').textContent=bust?'ยืมเพื่อน 1,000 เล่นต่อ':'เล่นต่อ';
-  $('eGo').onclick=()=>{if(bust){cfg.chips=1000;sit()}else $('end').hidden=true};
-  $('eBack').textContent=bust?'พอก่อน':'ลุกเลย';
-  $('eBack').onclick=()=>{gen++;if(bust){seats[0].chips=1000}save();lobby()};
-  $('end').hidden=false;
-}
-function lobby(){
-  $('end').hidden=true;$('lobby').hidden=false;$('acts').replaceChildren();
-  $('purse').textContent='มีชิป '+fmt(cfg.chips)+' ใช้ต่อกันได้ทั้งสองวง';
-  document.querySelectorAll('.games button').forEach(b=>{b.classList.toggle('on',b.dataset.g===cfg.game);b.setAttribute('aria-pressed',b.dataset.g===cfg.game)});
-  document.querySelectorAll('.opt.pd').forEach(e=>e.hidden=cfg.game!=='pd');
-  document.querySelectorAll('.opt.kk').forEach(e=>e.hidden=cfg.game!=='kk');
-}
-for(let n=1;n<=7;n++)$('oBots').add(new Option('เรา + บอท '+n,n));
-for(const [id,k] of [['oBots','bots'],['oDealer','dealer'],['oRot','rot'],['oAnte','ante'],['oDeal','deal'],['oSpd','spd']]){
-  $(id).value=cfg[k];$(id).onchange=e=>{cfg[k]=k==='bots'?+e.target.value:e.target.value;save()};
-}
-document.querySelectorAll('.games button').forEach(b=>b.onclick=()=>{cfg.game=b.dataset.g;save();lobby()});
-const sndLabel=()=>{$('snd').textContent=cfg.sound?'เสียง: เปิด':'เสียง: ปิด'};
-$('snd').onclick=()=>{cfg.sound=!cfg.sound;sndLabel();save()};
-$('leave').onclick=()=>ending(false);
-$('sit').onclick=sit;
-$('refill').onclick=()=>{cfg.chips=1000;seats=[];save();lobby()};
-sndLabel();lobby();
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
-</script>
+<script src="core.js"></script>
+<script src="bots.js"></script>
+<script src="coach.js"></script>
+<script src="pokdeng.js"></script>
+<script src="betting.js"></script>
+<script src="blackjack.js"></script>
+<script src="mix10.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
