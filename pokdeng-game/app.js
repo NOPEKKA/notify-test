@@ -5,7 +5,7 @@ async function table(){
   try{
     for(;;){
       await GAMES[cfg.game].play();
-      save();
+      save();drift();
       if(seats[0].chips<=0){await wait(1200);return ending(true)}
       for(let i=1;i<seats.length;i++)if(seats[i].chips<=0){
         const s=seats[i];if(s.house){s.chips=100000;continue}

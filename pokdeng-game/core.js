@@ -124,7 +124,7 @@ function buildTable(){
 }
 function refresh(){
   seats.forEach((s,i)=>{
-    if(i){s.nt.data=s.name+(s.mood>.45?' 💢':'');s.av.textContent=s.face}
+    if(i){s.nt.data=s.name;s.av.textContent=s.face}
     s.cash.textContent='🪙 '+fmt(Math.max(0,s.chips));
     s.box.classList.toggle('crown',(cfg.game==='pd'||cfg.game==='bj')&&i===dealer);s.box.classList.toggle('btn',cfg.game==='pk'&&i===dealer);
     if(s.house)s.cash.textContent='เจ้ามือ';
