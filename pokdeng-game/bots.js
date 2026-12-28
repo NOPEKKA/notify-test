@@ -45,6 +45,7 @@ function newFolk(){
 // อารมณ์หลังจบตา: แพ้หนักแล้วร้อน จำคนที่กินเงินไป
 function feel(i,net,who){
   const s=seats[i];if(!i||!s.p)return;
+  if(net)floatNum(s.av,(net>0?'+':'−')+fmt(Math.abs(net)),net>0);
   if(net<0){s.mood=Math.min(1,s.mood+s.p.tilt*Math.min(.7,.2-net/(s.chips-net+1)));if(-net>s.chips*.1)s.grudge=who}
   else{s.mood*=.5;if(net>0)s.grudge=-1}
   if(net===0)s.mood*=.8;

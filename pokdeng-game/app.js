@@ -1,6 +1,7 @@
 /* ---------- หน้าเลือกวงและการวนเล่น ---------- */
-const GAMES={pd:{name:'ป็อกเด้ง',sub:'วัดกับเจ้ามือ จั่วได้ใบเดียว',play:()=>playPD(),max:7},kk:{name:'เก้าเก',sub:'3 ใบ เกทับ บลัฟ',play:()=>playKK(),max:7},
-pk:{name:'โป๊กเกอร์',sub:'เท็กซัสโฮลเอ็ม ลุ้นไพ่กลาง',play:()=>playPK(),max:7},bj:{name:'แบล็กแจ็ก',sub:'ใกล้ 21 สุด ห้ามแตก',play:()=>playBJ(),max:7},mx:{name:'ผสมสิบ',sub:'จับคู่ให้ครบ 3 คู่ก่อนใคร',play:()=>playMX(),max:5}};
+const GAMES={pd:{ic:'9s Kd',goal:'ป็อกเด้ง: ทำแต้มให้ใกล้ 9 กว่าเจ้ามือ',name:'ป็อกเด้ง',sub:'วัดกับเจ้ามือ จั่วได้ใบเดียว',play:()=>playPD(),max:7},kk:{ic:'3s 3h 3d',goal:'เก้าเก: ไพ่ 3 ใบใหญ่สุดกินกอง หรือเกจนคนอื่นหมอบหมดก็ชนะ',name:'เก้าเก',sub:'3 ใบ เกทับ บลัฟ',play:()=>playKK(),max:7},
+pk:{ic:'As Ks',goal:'โป๊กเกอร์: ไพ่ในมือ 2 ใบรวมกับไพ่กลาง 5 ใบ ใครได้มือใหญ่สุดกินกอง',name:'โป๊กเกอร์',sub:'เท็กซัสโฮลเอ็ม ลุ้นไพ่กลาง',play:()=>playPK(),max:7},bj:{ic:'Ah Js',goal:'แบล็กแจ็ก: รวมแต้มให้ใกล้ 21 กว่าเจ้ามือ แต่ห้ามเกิน',name:'แบล็กแจ็ก',sub:'ใกล้ 21 สุด ห้ามแตก',play:()=>playBJ(),max:7},mx:{ic:'4d 6c',goal:'ผสมสิบ: จับคู่ไพ่ให้ครบ 3 คู่ก่อนใคร',name:'ผสมสิบ',sub:'จับคู่ให้ครบ 3 คู่ก่อนใคร',play:()=>playMX(),max:5},
+dm:{ic:'5h 6h 7h',goal:'ดัมมี่: ลงไพ่เป็นชุดเก็บแต้ม ใครแต้มสูงสุดตอนจบชนะ',name:'ดัมมี่',sub:'เก็บ ลงชุด ฝาก น็อก',play:()=>playDM(),max:3}};
 async function table(){
   try{
     for(;;){
@@ -16,9 +17,8 @@ async function table(){
     }
   }catch(e){if(e!==STOP)throw e}
 }
-function sit(){
-  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-  if(ac&&ac.resume)ac.resume();
+function sit(run=table){
+  wake();
   gen++;practice=cfg.coach!=='off';score={ok:0,all:0};
   speed=+cfg.spd;round=0;pot=0;fast=false;best=null;wins=0;
   if(cfg.chips<=0)cfg.chips=1000;
@@ -32,10 +32,14 @@ function sit(){
   if(practice)coachSay('ครูนั่งอยู่ข้าง ๆ',cfg.coach==='show'?'ถึงตาเราเมื่อไรจะบอกว่าควรทำอะไร เพราะอะไร':'ตัดสินใจเองก่อน แล้วค่อยดูเฉลย');
   $('lobby').hidden=$('end').hidden=true;$('acts').replaceChildren();
   buildTable();clearTable();
-  say(cfg.game==='pd'?(dealer?seats[dealer].name+' เป็นเจ้ามือ':'คุณเป็นเจ้ามือ'):'นั่งครบวงแล้ว');save();table();
+  say(cfg.game==='pd'?(dealer?seats[dealer].name+' เป็นเจ้ามือ':'คุณเป็นเจ้ามือ'):'นั่งครบวงแล้ว');save();run();
 }
 async function begin(){
-  if(cfg.coach!=='off'&&!cfg.seen[cfg.game]){cfg.seen={...cfg.seen,[cfg.game]:1};save();await lesson(cfg.game)}
+  const k='demo_'+cfg.game;
+  if(!cfg.seen[k]){
+    wake();cfg.seen={...cfg.seen,[k]:1};save();
+    if(await sheet([el('h2','',GAMES[cfg.game].name),el('p','','เล่นเกมนี้ครั้งแรก ดูครูเล่นให้ดูหนึ่งตาก่อนไหม')],'ดูตัวอย่างก่อน','เล่นเลย'))return startDemo(cfg.game);
+  }
   sit();
 }
 function ending(bust){
@@ -57,19 +61,19 @@ function lobby(){
   document.querySelectorAll('[data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(cfg.game));
   document.querySelectorAll('#oCoach button').forEach(b=>{b.classList.toggle('on',b.dataset.v===cfg.coach);b.setAttribute('aria-pressed',b.dataset.v===cfg.coach)});
   $('coachNote').textContent={off:'เล่นด้วยชิปของเรา ไม่มีคำแนะนำ',show:'ครูบอกทุกตาว่าควรทำอะไร ใช้ชิปฝึก ไม่กระทบชิปจริง',quiz:'เราเลือกก่อน ครูเฉลยทีหลัง ใช้ชิปฝึก ไม่กระทบชิปจริง'}[cfg.coach];
-  $('anteL').textContent=cfg.game==='pk'?'สมอลบลายด์':cfg.game==='mx'?'ลงกองคนละ':'ค่าต๋ง';
+  $('anteL').textContent=cfg.game==='pk'?'สมอลบลายด์':cfg.game==='mx'?'ลงกองคนละ':cfg.game==='dm'?'แต้มห่างทุก 50 จ่าย':'ค่าต๋ง';
   const m=GAMES[cfg.game].max;$('oBots').replaceChildren(...Array.from({length:m},(_,k)=>new Option(cfg.game==='bj'?(k?'เรา + เพื่อน '+k:'เรากับดีลเลอร์'):'เรา + บอท '+(k+1),k+1)));
   $('oBots').value=Math.min(cfg.bots,m);
 }
-$('games').append(...Object.entries(GAMES).map(([k,g])=>{const b=el('button');b.dataset.g=k;b.append(el('b','',g.name),el('span','',g.sub));b.onclick=()=>{cfg.game=k;save();lobby()};return b}));
+$('games').append(...Object.entries(GAMES).map(([k,g])=>{const b=el('button');b.dataset.g=k;b.append(row(g.ic),el('b','',g.name),el('span','',g.sub));b.onclick=()=>{cfg.game=k;save();lobby()};return b}));
 document.querySelectorAll('#oCoach button').forEach(b=>b.onclick=()=>{cfg.coach=b.dataset.v;save();lobby()});
 for(const [id,k] of [['oBots','bots'],['oDealer','dealer'],['oRot','rot'],['oAnte','ante'],['oDeal','deal'],['oSpd','spd']]){
   $(id).value=cfg[k];$(id).onchange=e=>{cfg[k]=k==='bots'?+e.target.value:e.target.value;save()};
 }
-const sndLabel=()=>{$('snd').textContent=cfg.sound?'เสียง: เปิด':'เสียง: ปิด'};
-$('snd').onclick=()=>{cfg.sound=!cfg.sound;sndLabel();save()};
-$('leave').onclick=()=>ending(false);
-$('sit').onclick=begin;$('how').onclick=()=>lesson(cfg.game);
+const sndLabel=()=>{$('snd').textContent=!cfg.sound?'เสียง: ปิด':cfg.music?'เสียง + เพลง':'เสียง: ไม่มีเพลง'};
+$('snd').onclick=()=>{if(!cfg.sound)cfg.sound=cfg.music=true;else if(cfg.music)cfg.music=false;else cfg.sound=false;sndLabel();save()};
+$('leave').onclick=()=>{if(demo){endDemo();lobby()}else ending(false)};
+$('sit').onclick=begin;$('sit').addEventListener('pointerdown',wake);$('how').onclick=()=>lesson(cfg.game);$('demo').onclick=()=>startDemo(cfg.game);
 $('refill').onclick=()=>{cfg.chips=1000;seats=[];save();lobby()};
 sndLabel();lobby();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');

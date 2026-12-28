@@ -24,16 +24,17 @@ function coachBJ(up,canD,canS){
   const u=up.r===1||up.r>=7?'ไพ่หงายเจ้าแรง ต้องสู้':'ไพ่หงายเจ้าอ่อน มีโอกาสแตกสูง';
   const why={hit:`มี ${t}${soft?' และ A ยังกันแตกให้':''} จั่วแล้วแตกแค่ ${pct(bust)} ${u}`,stand:`มี ${t} ถ้าจั่วจะแตก ${pct(bust)} ${u}`,
     double:`มี ${t} กำลังได้เปรียบ ลงเพิ่มแล้วรับอีกใบเดียว`,split:'แยกคู่นี้แล้วเริ่มสองมือใหม่ดีกว่าถือรวมกัน'}[b];
-  return{best:BJN[b],why,hint:`จั่วแล้วแตก ${pct(bust)} ${u}`,ok:v=>v===b};
+  return{best:BJN[b],why,hint:`จั่วแล้วแตก ${pct(bust)} ${u}`,ok:v=>v===b,is:v=>v===b};
 }
 async function giveUp(i){await give(i);const s=seats[i],k=s.cards.length-1;s.cards[k].up=true;s.hc.children[k].replaceWith(i?miniCard(s.cards[k],true):bigCard(s.cards[k],true))}
 async function playBJ(){
   const D=dealer,H=seats[D],me=seats[0],order=who(D+1).slice(0,-1);
   await myBet();clearTable();round++;refresh();
   for(const i of order){const s=seats[i];s.bet=i?Math.min(pick(s.p.aggr>.6?[20,50,100]:[10,20,20])*s.tilt,s.chips):Math.min(cfg.bet,s.chips);if(i&&s.tilt>1)voice(i,'tilt',.7);tag(i,'ลง '+fmt(s.bet));snd.chip();await wait(100)}
-  say('แจกไพ่');
+  say('แจกไพ่');snd.shuffle();await wait(450);
   for(let k=0;k<2;k++)for(const i of [...order,D])await(i===0||(i===D&&k)?give(i):giveUp(i));
   const up=H.cards[0];await myCards(1);
+  await note('bj1',`เรารวมได้ ${bjSum(me.cards).t} (J Q K = 10, A = 1 หรือ 11) เจ้ามือหงาย ${RANK[up.r]} อีกใบคว่ำไว้`,seats[D].box);
   order.forEach(i=>{if(i)tag(i,JUDGE.bj(seats[i].cards).name)});
   const bets={},hands=[{c:me.cards,bet:me.bet,split:false}];
   let dealerBJ=false;
@@ -57,16 +58,16 @@ async function playBJ(){
       }
       await wait(200);continue;
     }
-    if(JUDGE.bj(me.cards).bj){say('แบล็กแจ็ก!');snd.wow();buzz([30,40,30]);await wait(800);continue}
+    if(JUDGE.bj(me.cards).bj){say('แบล็กแจ็ก!');banner('แบล็กแจ็ก!','gold');snd.wow();buzz([30,40,30]);await wait(800);continue}
     for(let q=0;q<hands.length;q++){
       const h=hands[q];me.cards=h.c;paint(0);
       const lab=()=>tag(0,(hands.length>1?`มือ ${q+1}/2 · `:'')+JUDGE.bj(h.c).name);
       if(h.c.length<2){await give(0);await myCards(1)}lab();
       for(;;){
-        const t=bjSum(h.c).t;if(t>=21){if(t>21){say('แตก!');snd.lose()}else say('21!');await wait(700);break}
+        const t=bjSum(h.c).t;if(t>=21){if(t>21){say('แตก!');banner('แตก!');shake();snd.lose()}else{say('21!');banner('21!','gold');snd.wow()}await wait(700);break}
         const free=me.chips-hands.reduce((a,x)=>a+x.bet,0),canD=h.c.length===2&&free>=h.bet;
         const canS=canD&&hands.length===1&&Math.min(10,h.c[0].r)===Math.min(10,h.c[1].r);
-        say('เจ้าหงาย '+RANK[up.r]);buzz(15);
+        say('เจ้าหงาย '+RANK[up.r]);snd.turn();buzz(15);
         const L=[{t:'จั่ว',v:'hit',c:'main half'},{t:'อยู่',v:'stand',c:'half'}];
         if(canD)L.push({t:'ดับเบิล +'+fmt(h.bet),v:'double',c:'half'});if(canS)L.push({t:'แยก +'+fmt(h.bet),v:'split',c:'half'});
         const m=await askC(L,()=>coachBJ(up,canD,canS));
@@ -78,10 +79,12 @@ async function playBJ(){
       }
     }
   }
+  await note('bj2','ทุกคนเล่นจบแล้ว ถึงตาเจ้ามือเปิดใบคว่ำ กติกาคือต้องจั่วจนถึง 17',seats[D].box);
   turn(D);say('เจ้าเปิดไพ่คว่ำ');snd.drum();await wait(700);H.cards[1].up=true;paint(D);H.open=true;tag(D,JUDGE.bj(H.cards).name);await wait(600);
   const inPlay=order.some(i=>i?JUDGE.bj(seats[i].cards).v&&!JUDGE.bj(seats[i].cards).bj:hands.some(h=>bjSum(h.c).t<=21&&!(JUDGE.bj(h.c).bj&&!h.split)));
   while(inPlay&&bjSum(H.cards).t<17){say('เจ้าต้องจั่ว');snd.drum();await wait(650);await giveUp(D);tag(D,JUDGE.bj(H.cards).name);await wait(550)}
-  const d=JUDGE.bj(H.cards);say('เจ้าได้ '+d.name);await wait(600);
+  const d=JUDGE.bj(H.cards);say('เจ้าได้ '+d.name);if(d.t>21){banner('เจ้าแตก!','gold');shake()}await wait(600);
+  await note('bj3',`เจ้าได้ ${d.name} เราได้ ${JUDGE.bj(me.cards).name} ใกล้ 21 กว่าโดยไม่แตกคือชนะ`,$('hand'));
   const settle=(c,bet,split)=>{const e=JUDGE.bj(c),v=e.bj&&split?21:e.v;return!v?-bet:v>d.v?(v===22?Math.floor(bet*1.5):bet):v<d.v?-bet:0};
   for(const i of order){
     const s=seats[i],n=i?settle(s.cards,s.bet):hands.reduce((a,h)=>a+settle(h.c,h.bet,h.split),0);turn(i);

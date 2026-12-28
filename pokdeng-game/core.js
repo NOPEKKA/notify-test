@@ -5,13 +5,13 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- ค่าที่จำไว้ ---------- */
 const KEY='wongpai';
-let cfg={game:'pd',coach:'off',seen:{},bots:4,dealer:'bot',rot:'3',ante:'10',deal:'3',spd:'1',sound:true,chips:1000,bet:10};
+let cfg={game:'pd',coach:'off',seen:{},bots:4,dealer:'bot',rot:'3',ante:'10',deal:'3',spd:'1',sound:true,music:true,chips:1000,bet:10};
 try{
   const old=JSON.parse(localStorage.getItem('pokdeng-game'));
   if(old&&old.chips&&old.chips[0]>0)cfg.chips=old.chips[0];
   Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)));
 }catch(e){}
-const save=()=>{if(seats[0]&&!practice)cfg.chips=seats[0].chips;try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+const save=()=>{if(demo)return;if(seats[0]&&!practice)cfg.chips=seats[0].chips;try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
 
 /* ---------- ไพ่และการนับ ---------- */
 const RANK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -64,7 +64,7 @@ function faceSVG(c){
   let b='';
   if(c.r===1)b=u(50,70,46);
   else if(c.r<11)b=PIP[c.r].map(([x,y])=>u(x,y,19,y>70)).join('');
-  else b=`<rect x="20" y="17" width="60" height="106" rx="4" fill="#f3dfae" stroke="currentColor" stroke-width="2.5"/>${u(34,32,16)}${u(66,108,16,true)}<text x="50" y="87" text-anchor="middle" font-size="48" font-weight="800" font-family="Georgia,serif">${RANK[c.r]}</text>`;
+  else b=court(c,u);
   const ix=`<g class="ix"><text x="10" y="18" text-anchor="middle" font-size="${c.r===10?14:17}" font-weight="800">${RANK[c.r]}</text>${u(10,27,11)}<g transform="rotate(180 50 70)"><text x="10" y="18" text-anchor="middle" font-size="${c.r===10?14:17}" font-weight="800">${RANK[c.r]}</text>${u(10,27,11)}</g></g>`;
   return `<svg viewBox="0 0 100 140" fill="currentColor" role="img" aria-label="ไพ่">${b}${ix}</svg>`;
 }
@@ -79,25 +79,6 @@ function miniCard(c,open){
   e.innerHTML=`${RANK[c.r]}<svg fill="currentColor"><use href="#s${c.s}"/></svg>`;
   return e;
 }
-
-/* ---------- เสียง ---------- */
-let ac=null;
-function tone(f,t=0,d=.12,g=.08,type='sine'){
-  if(!cfg.sound||!ac)return;
-  const o=ac.createOscillator(),v=ac.createGain(),at=ac.currentTime+t;
-  o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,at);v.gain.exponentialRampToValueAtTime(.0001,at+d);
-  o.connect(v).connect(ac.destination);o.start(at);o.stop(at+d);
-}
-function swish(){
-  if(!cfg.sound||!ac)return;
-  const n=ac.sampleRate*.06|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2*.16;
-  const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();
-}
-const snd={card:swish,chip:()=>{tone(2100,0,.05,.05,'triangle');tone(2700,.05,.06,.05,'triangle')},
-  win:()=>[523,659,784].forEach((f,i)=>tone(f,i*.09,.22)),lose:()=>[300,230].forEach((f,i)=>tone(f,i*.14,.25)),
-  drum:()=>tone(85,0,.16,.22),wow:()=>[659,784,988,1319].forEach((f,i)=>tone(f,i*.07,.25))};
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* ---------- โต๊ะ ---------- */
 const SPOT={1:[[.5,0]],2:[[.1,0],[.9,0]],3:[[0,.45],[.5,0],[1,.45]],4:[[0,.65],[.12,0],[.88,0],[1,.65]],
@@ -114,7 +95,7 @@ function buildTable(){
   $('seats').replaceChildren();
   seats.forEach((s,i)=>{
     if(!i){s.box=$('me');s.hc=$('hand');s.tag=$('metag');s.cash=$('mechips');return}
-    const [x,y]=SPOT[seats.length-1][i-1],b=el('div','seat');
+    const [x,y]=cfg.game==='dm'?[seats.length===2?.5:(i-1)/(seats.length-2),0]:SPOT[seats.length-1][i-1],b=el('div','seat');
     b.style.left=`calc((100% - 108px)*${x})`;b.style.top=`calc((100% - 98px)*${y})`;
     const w=el('div','who');s.av=el('div','av');s.nm=el('div','nm');s.nt=document.createTextNode('');s.cash=el('span');
     s.nm.append(s.nt,s.cash);w.append(s.av,s.nm);
@@ -125,15 +106,16 @@ function buildTable(){
 function refresh(){
   seats.forEach((s,i)=>{
     if(i){s.nt.data=s.name;s.av.textContent=s.face}
-    s.cash.textContent='🪙 '+fmt(Math.max(0,s.chips));
+    s.cash.textContent='● '+fmt(Math.max(0,s.chips));
     s.box.classList.toggle('crown',(cfg.game==='pd'||cfg.game==='bj')&&i===dealer);s.box.classList.toggle('btn',cfg.game==='pk'&&i===dealer);
     if(s.house)s.cash.textContent='เจ้ามือ';
   });
   $('mename').textContent=(cfg.game==='pd'&&dealer===0?'👑 ':cfg.game==='pk'&&dealer===0?'Ⓓ ':'')+'คุณ';
-  $('pot').textContent=pot?'กอง '+fmt(pot):'';
-  $('title').textContent=(practice?'ฝึก · ':'')+GAMES[cfg.game].name+(round?' · ตาที่ '+round:'');
+  $('pot').replaceChildren(...(pot?[chipStack(pot),'กอง '+fmt(pot)]:[]));
+  $('title').textContent=(demo?'ตัวอย่าง · ':practice?'ฝึก · ':'')+GAMES[cfg.game].name+(round?' · ตาที่ '+round:'');
 }
 const say=t=>{$('msg').textContent=t};
+const chipStack=n=>{const d=el('div','stack'),k=Math.min(4,1+(n/80|0));for(let c=0;c<k;c++){const t=el('i');t.style.setProperty('--h',Math.min(7,2+(n/(30*(c+1))|0)));t.className='c'+c;d.append(t)}return d};
 function turn(i){seats.forEach((s,k)=>s.box.classList.toggle('turn',k===i))}
 function tag(i,t,cls=''){const e=seats[i].tag;e.textContent=t;e.className=(i?'tag ':'')+cls}
 function talk(i,lines,p=1){
@@ -142,14 +124,17 @@ function talk(i,lines,p=1){
   const b=s.bub=el('div','say',Array.isArray(lines)?pick(lines):lines);s.box.append(b);
   setTimeout(()=>b.remove(),1700*Math.max(.5,speed));
 }
-const crowd=i=>seats[i].hc.classList.toggle('many',seats[i].cards.length>3);
+const crowd=i=>{
+  const h=seats[i].hc,n=seats[i].cards.length,dm=cfg.game==='dm';h.classList.toggle('many',!dm&&n>3);
+  if(dm&&!i)h.style.setProperty('--st',Math.min(66,(h.clientWidth-68)/Math.max(1,n-1))+'px');
+};
 function paint(i){
   const s=seats[i];
   s.hc.replaceChildren(...s.cards.map(c=>i?miniCard(c,s.open||c.up):bigCard(c,c.up)));crowd(i);
   [...s.hc.children].forEach(e=>e.classList.remove('flip'));
 }
 function clearTable(){
-  seats.forEach((s,i)=>{s.cards=[];s.open=false;s.bet=0;s.fold=false;s.won=0;s.hraise=0;s.trap=false;s.plan='';s.took=[];s.box.classList.remove('out','fold');tag(i,'');paint(i)});
+  seats.forEach((s,i)=>{s.cards=[];s.open=false;s.bet=0;s.fold=false;s.won=0;s.hraise=0;s.trap=false;s.plan='';s.took=[];s.box.classList.remove('out','fold');s.hc.classList.remove('glow');tag(i,'');paint(i)});
   turn(-1);deck=newDeck();board=[];$('board').replaceChildren();
 }
 function fly(from,to,cls,text,ms=260){
@@ -157,7 +142,8 @@ function fly(from,to,cls,text,ms=260){
   const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),e=el('div','fly '+cls,text);
   document.body.append(e);
   const at=r=>`translate(${r.left+r.width/2-15}px,${r.top+r.height/2-21}px)`;
-  const an=e.animate([{transform:at(a)},{transform:at(b)}],{duration:ms*speed*(fast?.4:1),easing:'ease-out',fill:'forwards'});
+  const card=cls.includes('m'),mx=(a.left+b.left)/2,my=Math.min(a.top,b.top)-(card?18:46);
+  const an=e.animate([{transform:at(a)+(card?' rotate(-25deg)':'')},{transform:at({left:mx+(a.width+b.width)/4,top:my+(a.height+b.height)/4,width:0,height:0})+(card?' rotate(120deg)':' scale(1.25)'),offset:.5},{transform:at(b)+(card?' rotate(360deg)':'')}],{duration:ms*speed*(fast?.4:1),easing:'ease-out',fill:'forwards'});
   return an.finished.catch(()=>{}).then(()=>e.remove());
 }
 async function give(i){
@@ -168,7 +154,7 @@ async function give(i){
 }
 const who=(from,n=seats.length)=>Array.from({length:n},(_,k)=>(from+k)%n);
 async function dealRound(from,n){for(let k=0;k<n;k++)for(const i of who(from))await give(i)}
-async function money(a,b){snd.chip();await fly(a,b,'','🪙',340)}
+async function money(a,b){snd.chip();await Promise.all([0,1,2].map(k=>new Promise(r=>setTimeout(r,speed*k*55)).then(()=>fly(a,b,'chip c'+k,'',360))))}
 const spot=i=>i?seats[i].av:$('mechips');
 
 /* ---------- ปุ่มของเรา ---------- */
@@ -179,6 +165,7 @@ function ask(list){
       b.onclick=()=>{if(o.keep)return o.keep();$('acts').replaceChildren();res(o.v)};
       return b;
     }));
+    if(demo&&!demo.hold)hush(press($('acts').querySelector('.main')||$('acts').firstChild));
   });
 }
 /* บี้ไพ่: ลากหลังไพ่ออกเอง ยังไม่เห็นเลขมุมจนกว่าจะเปิดสุด */
@@ -202,7 +189,8 @@ async function peek(k){
       if(Math.hypot(dx/card.offsetWidth,dy/card.offsetHeight)>.8){on=false;open(dx,dy)}
     };
     cov.onpointerup=cov.onpointercancel=()=>{if(done)return;on=false;cov.style.transition='transform .2s';cov.style.transform='';cov.classList.remove('drag')};
-    ask([{t:'เปิดเลย',v:1,c:'wide'}]).then(()=>open(60,-40));
+    if(demo)hush(peel(cov,()=>open(60,-10)));
+    else ask([{t:'เปิดเลย',v:1,c:'wide'}]).then(()=>open(60,-40));
   });
   if(g!==gen)throw STOP;
   tag(0,judge(s.cards.filter(q=>q.up)).name);
@@ -228,7 +216,8 @@ async function reveal(i,slow){
 const pdName=e=>e.name+(e.deng>1?' '+e.deng+' เด้ง':'');
 
 function finish(m,text){
-  say(text);if(m>0){snd.win();wins++;buzz([20,30,20,30,60])}else if(m<0)snd.lose();
+  say(text);seats.forEach(s=>s.hc.classList.toggle('glow',s.won>0));if(m)floatNum($('mechips'),(m>0?'+':'−')+fmt(Math.abs(m)),m>0);
+  if(m>0){const big=m>=startChips*.15;big?snd.big():snd.win();burst($('hand'),big?46:20);if(big)banner('+'+fmt(m),'gold');wins++;buzz([20,30,20,30,60])}else if(m<0)snd.lose();
   const h=seats[0];if(h.cards.length&&m>0&&(!best||m>best.m))best={m,name:judge(h.cards).name};
 }
 

@@ -63,18 +63,20 @@ async function playMX(){
   await go1('ลงกองคนละ '+A+' แจกไพ่');
   clearTable();heap=[];joker=null;round++;const total=startPot(),me=seats[0];
   for(const i of who(dealer)){put(i,A);tag(i,'ลง '+seats[i].bet);snd.chip();refresh();await wait(90)}
-  await dealRound(dealer,5);
+  snd.shuffle();await wait(450);fast=true;await dealRound(dealer,5);fast=false;
   say('เปิดโจ๊ก...');snd.drum();await wait(500);joker=deck.pop();showHeap();snd.wow();
   const t=trashOf(joker.r);say('โจ๊กคือ '+RANK[joker.r]+(t?' ไพ่ขี้คือ '+t:''));
   me.cards.forEach(c=>c.up=true);arrange();await wait(1100);
+  await note('mx1','จับคู่ให้รวมกันได้ 10 ส่วน 5 10 J Q K คู่กับหน้าเดียวกัน ครบ 3 คู่ก่อนชนะ',$('hand'));
+  await note('mx2',`ใบหงายคือโจ๊ก ไพ่ ${RANK[joker.r]} ทุกใบจับคู่กับอะไรก็ได้`+(t?` ส่วน ${t} กลายเป็นไพ่ขี้ จับคู่ไม่ได้ ต้องทิ้ง`:''),$('board'));
   let champ=-1;
   for(let i=dealer;champ<0;i=(i+1)%n){
     const s=seats[i],top=heap[heap.length-1];turn(i);let take;
     if(!i){
-      say('ตาคุณ');buzz(15);
+      say('ตาคุณ');snd.turn();buzz(15);
       take=top&&await askC([{t:'จั่วจากกอง',v:false,c:'main half'},{t:'เก็บ '+RANK[top.r],v:true,c:'half'}],()=>{
         const y=mxTake(me.cards,top,joker.r,seenIds(),{loose:.5}),now=mxScore(me.cards,joker.r,seenIds());
-        return{best:y?'เก็บ '+RANK[top.r]:'จั่วจากกอง',ok:v=>v===y,why:y?`${RANK[top.r]} เข้าคู่กับไพ่ในมือ`:`${RANK[top.r]} ไม่ช่วยให้ดีขึ้น จั่วมี ${now.outs} ใบที่ทำให้ได้คู่เพิ่ม`,hint:'ใบที่ทิ้งเข้าคู่กับใบไหนที่ยังไม่มีคู่ไหม'};
+        return{is:v=>v===y,best:y?'เก็บ '+RANK[top.r]:'จั่วจากกอง',ok:v=>v===y,why:y?`${RANK[top.r]} เข้าคู่กับไพ่ในมือ`:`${RANK[top.r]} ไม่ช่วยให้ดีขึ้น จั่วมี ${now.outs} ใบที่ทำให้ได้คู่เพิ่ม`,hint:'ใบที่ทิ้งเข้าคู่กับใบไหนที่ยังไม่มีคู่ไหม'};
       });
       if(!top)await go1('จั่วจากกอง');
     }else{say(s.name+' คิดอยู่...');await wait(450+rnd(600));take=mxTake(s.cards.slice(),top,joker.r,seenIds(),s.p)}
@@ -92,7 +94,7 @@ async function playMX(){
       say('ทิ้งหนึ่งใบ');
       k=await askC(null,()=>{
         const b=mxBest(me.cards,joker.r,seenIds()),c=me.cards[b.k];
-        return{best:'ทิ้ง '+RANK[c.r],why:`เหลือ ${b.m} คู่ และมี ${b.outs} ใบที่ช่วยได้`,hint:'เก็บคู่ไว้ก่อน แล้วดูว่าใบเดี่ยวใบไหนหาคู่ยากสุด',
+        return{drive:async()=>{await press(me.hc.children[b.k]);await press($('acts').firstChild)},best:'ทิ้ง '+RANK[c.r],why:`เหลือ ${b.m} คู่ และมี ${b.outs} ใบที่ช่วยได้`,hint:'เก็บคู่ไว้ก่อน แล้วดูว่าใบเดี่ยวใบไหนหาคู่ยากสุด',
           ok:v=>{const x=mxScore(me.cards.filter((_,q)=>q!==v),joker.r,seenIds());return x.m===b.m&&x.outs>=b.outs-1}};
       },askDiscard);
     }else{
@@ -104,7 +106,7 @@ async function playMX(){
   }
   const w=seats[champ];turn(champ);
   if(champ){talk(champ,['ผสมสิบ!','ครบสามคู่!']);const p=matching(w.cards,joker.r).flat();w.cards=p.map(k=>w.cards[k]);paint(champ);await reveal(champ)}
-  say(champ?w.name+' ผสมสิบ!':'ผสมสิบ!');snd.wow();buzz([30,40,30]);await wait(900);
+  say(champ?w.name+' ผสมสิบ!':'ผสมสิบ!');banner('ผสมสิบ!','gold');shake();snd.wow();buzz([30,40,30]);await wait(900);await note('mx3',`${champ?w.name:'เรา'}ครบ 3 คู่ กินกองกลางทั้งหมด`,champ?w.box:$('hand'));
   for(let i=1;i<n;i++)if(i!==champ){seats[i].open=true;paint(i)}
   await money($('pot'),spot(champ));w.chips+=pot;pot=0;
   seats.forEach((s,i)=>{s.won=s.chips-total[i];tag(i,JUDGE.mx(s.cards).name+' '+(s.won>0?'+'+fmt(s.won):'−'+fmt(-s.won)),s.won>0?'good':'bad');feel(i,s.won,champ)});

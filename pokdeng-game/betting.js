@@ -19,7 +19,8 @@ async function betting(lead,floor=0){
     turn(i);let mv;
     if(i){say(s.name+' คิดอยู่...');await wait(450+rnd(900)+(need>s.chips*.3?600:0));mv=botMove(i,need)}
     else{
-      say(need?'ต้องตามอีก '+fmt(need):'ถึงตาคุณ');buzz(15);
+      say(need?'ต้องตามอีก '+fmt(need):'ถึงตาคุณ');snd.turn();buzz(15);
+      await note(need?'bneed':'bfree',need?`มีคนลงมากกว่าเรา จะอยู่ต่อต้องจ่ายตาม ${need} หรือหมอบทิ้งไพ่ หรือเกทับกลับ`:'ยังไม่มีใครเก จะผ่านฟรีก็ได้ หรือเกเพื่อให้คนอื่นต้องจ่าย',$('acts'));
       const can=s.chips-need;
       const L=need?[{t:'หมอบ',v:{fold:true},c:'warn half'},{t:(need===s.chips?'หมดตัก ':'ตาม ')+fmt(need),v:{call:true},c:'main half'}]:[{t:'ผ่าน',v:{call:true},c:'main wide'}];
       if(can>0&&rivals)L.push(...raiseOptions(need,can),{t:'เทหมด',v:{raise:can},c:'warn'});
@@ -32,12 +33,14 @@ async function betting(lead,floor=0){
     }else if(mv.raise){
       st.r++;s.hraise=mv.raise;put(i,need+mv.raise);high=Math.max(high,s.bet);B.last=Math.max(B.last,mv.raise);B.raiser=i;B.raises++;
       const all=s.chips===0;tag(i,(all?'เทหมด ':'เก ')+fmt(s.bet),'good');voice(i,all?'allin':mv.say);
-      await money(spot(i),$('pot'));if(all){snd.drum();buzz(60)}
+      await money(spot(i),$('pot'));if(all){snd.drum();buzz(60);banner('เทหมดตัก!');shake()}
       todo=who(i).slice(1).filter(k=>!seats[k].fold&&seats[k].chips>0);
       const o=todo.filter(k=>k);if(i&&all&&o.length&&Math.random()<.4)talk(pick(o),['โห เอาจริงดิ','ใจเย็นนะ','มีจริงหรือลมเนี่ย']);
     }else if(need){put(i,need);tag(i,(s.chips?'ตาม ':'หมดตัก ')+fmt(s.bet));voice(i,mv.say,.6);await money(spot(i),$('pot'))}
     else{B.checks++;tag(i,'ผ่าน');voice(i,mv.say,.45)}
-    refresh();await wait(330);
+    refresh();if(i&&mv.raise)await note('braise',`${s.name} เก ลงเพิ่ม ${mv.raise} คนที่เหลือต้องตามถ้ายังอยากอยู่`,$('pot'));
+    if(i&&mv.fold)await note('bfold',`${s.name} หมอบ เสียชิปที่ลงไปแล้ว แต่ไม่ต้องเสียเพิ่ม`,s.box);
+    await wait(330);
   }
   turn(-1);
 }
@@ -46,7 +49,7 @@ const weakHand=h=>{const e=judge(h);return cfg.game==='pk'?e.cat===0:e.v<2e6&&po
 async function showdown(){
   let live=alive(),champ=live[0];
   if(live.length>1){
-    say('เปิดไพ่วัดกัน');await wait(600);
+    say('เปิดไพ่วัดกัน');await wait(600);await note('bshow','ลงเงินครบแล้ว คนที่ไม่หมอบเปิดไพ่วัดกัน',$('pot'));
     let top=-1;const start=live.includes(B.raiser)?B.raiser:live[0];
     for(const i of who(start).filter(i=>live.includes(i))){
       const s=seats[i];turn(i);say((i?s.name:'คุณ')+' เปิด...');await reveal(i,true);
@@ -74,6 +77,7 @@ async function payPot(total,champ){
     if(!el.length)el=[champ];
     el.forEach((i,k)=>got[i]+=Math.floor(amt/el.length)+(k<amt%el.length?1:0));
   }
+  await note('bpay',`${champ?seats[champ].name:'เรา'}ชนะ`+(live.length>1?`ด้วย ${judge(seats[champ].cards).name}`:' เพราะทุกคนหมอบหมด')+` ได้กองกลาง ${pot}`,$('pot'));
   for(const i of live)if(got[i]){await money($('pot'),spot(i));seats[i].chips+=got[i]}
   pot=0;turn(champ);
   seats.forEach((s,i)=>{
@@ -94,7 +98,9 @@ async function playKK(){
   dealer%=seats.length;clearTable();round++;const total=startPot();
   say('ลงค่าต๋งคนละ '+A);
   for(const i of who(dealer)){put(i,A);tag(i,'ลง '+seats[i].bet);snd.chip();refresh();await wait(100)}
-  await dealRound(dealer,two?2:3);await myCards(two?1:2);
+  await note('kk1','ทุกคนลงค่าต๋งเท่ากันเป็นกองกลาง แล้วแจกคนละ 3 ใบ',$('pot'));
+  snd.shuffle();await wait(450);await dealRound(dealer,two?2:3);await myCards(two?1:2);
+  await note('kk2',`เราได้ ${judge(seats[0].cards).name} ไพ่ใหญ่ไปเล็ก: ตอง สเตรทฟลัช เรียง เซียน สี แต้ม`,$('hand'));
   B.final=!two;await betting(dealer);
   if(two&&alive().length>1){
     say('แจกใบที่สาม');await wait(400);
@@ -120,13 +126,16 @@ async function playPK(){
   await go1('แจกไพ่ (บลายด์ '+S+'/'+BB+')');
   clearTable();round++;const total=startPot();refresh();
   for(const [i,v] of [[sb,S],[bb,BB]]){put(i,v);tag(i,'บลายด์ '+seats[i].bet);snd.chip();refresh();await wait(260)}
-  await dealRound((dealer+1)%n,2);await myCards(1);
+  await note('pk1',`สองคนหลังปุ่ม D ต้องลงก่อนได้ไพ่ เรียกว่าบลายด์ ${S} กับ ${BB} เพื่อให้มีกองให้แย่ง`,$('pot'));
+  snd.shuffle();await wait(450);await dealRound((dealer+1)%n,2);await myCards(1);
+  await note('pk2','ไพ่สองใบนี้เห็นคนเดียว จะรวมกับไพ่กลางที่เปิดทีหลัง เลือก 5 ใบที่ดีที่สุด',$('hand'));
   await betting((bb+1)%n,BB);
   for(const [k,nm] of [[3,'ฟลอป'],[1,'เทิร์น'],[1,'ริเวอร์']]){
     if(alive().length<2)break;
     const run=richLive().length<2; // เทหมดกันแล้ว หงายไพ่ลุ้น
     if(run)for(const i of alive())if(i&&!seats[i].open){await reveal(i);tag(i,judge(seats[i].cards).name)}
     say(nm);await wait(350);await openBoard(k,run||nm==='ริเวอร์');
+    if(!seats[0].fold)await note(nm,`${nm} เปิดไพ่กลาง ${k} ใบ ตอนนี้มือเราคือ ${judge(seats[0].cards).name}`+(nm==='ริเวอร์'?' ใบสุดท้ายแล้ว':''),$('board'));
     B.final=nm==='ริเวอร์';B.last=BB;B.raises=0;
     if(!run)await betting((dealer+1)%n);
     else for(const i of alive())if(i)tag(i,judge(seats[i].cards).name);

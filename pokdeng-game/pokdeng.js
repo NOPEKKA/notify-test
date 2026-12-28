@@ -20,13 +20,15 @@ async function playPD(){
     else s.bet=Math.min(cfg.bet,s.chips);
     tag(i,'ลง '+fmt(s.bet));snd.chip();await wait(130);
   }
-  await dealRound(D+1,2);
+  await note('pd1','ทุกคนลงชิปก่อน แล้วเจ้ามือแจกคนละ 2 ใบ เราวัดกับเจ้ามือคนเดียว ไม่ได้แข่งกับคนอื่น',$('metag'));
+  snd.shuffle();await wait(450);await dealRound(D+1,2);
   await myCards(1);
+  {const e=pdHand(seats[0].cards);await note('pd2',`${seats[0].cards.map(c=>RANK[c.r]).join(' กับ ')} รวมเป็น ${points(seats[0].cards)} แต้ม นับแค่หลักหน่วย (10 J Q K = 0)`+(e.deng>1?` และได้ ${e.deng} เด้ง`:''),$('hand'))}
   // เปิดป๊อก
   const poks=order.filter(i=>pdHand(seats[i].cards).pok);
   for(const i of poks){
     if(i){talk(i,['ป๊อกจ้า!','มาแล้ว ป๊อก!','จั่วไม่ต้อง!']);await reveal(i)}else say('คุณได้ป๊อก!');
-    tag(i,pdName(pdHand(seats[i].cards)),'good');snd.wow();await wait(650);
+    tag(i,pdName(pdHand(seats[i].cards)),'good');snd.wow();banner(pdName(pdHand(seats[i].cards)),'gold');await wait(650);await note('pd3','ได้ 8 หรือ 9 ตั้งแต่สองใบแรก คือป๊อก เปิดเลย ไม่ต้องจั่ว',seats[i].box);
   }
   const dPok=pdHand(seats[D].cards).pok;
   if(!dPok){
@@ -42,10 +44,11 @@ async function playPD(){
       else voice(i,s.p.act<0?(points(s.cards)<6?'strong':'weak'):s.p.act>0?(points(s.cards)<6?'weak':'strong'):'stay');
       await wait(380);
     }
-  }else{say('เจ้ามือป๊อก!');snd.wow();buzz([30,40,30]);await wait(500)}
+  }else{say('เจ้ามือป๊อก!');banner('เจ้ามือป๊อก!');snd.wow();buzz([30,40,30]);await wait(500)}
   turn(D);
   if(D){say('เจ้าเปิดไพ่...');await wait(400);await reveal(D,true)}
   const de=pdHand(seats[D].cards);tag(D,pdName(de));if(D)say('เจ้าได้ '+pdName(de));await wait(700);
+  await note('pd4',`เจ้ามือได้ ${pdName(de)} ส่วนเราได้ ${pdName(pdHand(seats[0].cards))} ใครสูงกว่าชนะ จ่ายตามเด้งของคนชนะ`,D?seats[D].box:$('hand'));
   // คิดเงินก่อน เจ้าจ่ายไม่เกินที่มี
   const net={};let purse=seats[D].chips;
   for(const i of order){const e=pdHand(seats[i].cards);net[i]=e.v>de.v?seats[i].bet*e.deng:e.v<de.v?-Math.min(seats[i].bet*de.deng,seats[i].chips):0;if(net[i]<0)purse-=net[i]}
@@ -65,6 +68,6 @@ async function playPD(){
     await wait(300);
   }
   turn(-1);seats[D].won=dn;tag(D,pdName(de)+' '+(dn>0?'+'+fmt(dn):dn<0?'−'+fmt(-dn):''),dn>0?'good':dn<0?'bad':'');
-  const m=seats[0].won;finish(m,(broke?'เจ้าแตก! ':'')+(m>0?'คุณได้ '+fmt(m):m<0?'คุณเสีย '+fmt(-m):'คุณเจ๊า'));
+  const m=seats[0].won;if(demo)await note('pd5',m>0?`เราลง ${seats[0].bet} ได้ ${pdHand(seats[0].cards).deng} เด้ง เลยได้ ${m}`:'เท่านี้ก็จบหนึ่งตา',$('mechips'));finish(m,(broke?'เจ้าแตก! ':'')+(m>0?'คุณได้ '+fmt(m):m<0?'คุณเสีย '+fmt(-m):'คุณเจ๊า'));
   if(+cfg.rot&&round%+cfg.rot===0){dealer=(D+1)%seats.length;await wait(900);refresh();say((dealer?seats[dealer].name:'คุณ')+' ขึ้นเป็นเจ้า')}
 }
