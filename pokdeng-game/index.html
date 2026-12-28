@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0f5132">
+<title>ป็อกเด้ง vs บอท</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f5132;color:#fff;font:15px/1.4 system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:12px 12px 190px}
+h1{font-size:19px;margin:2px 0 10px}
+button,select{font:inherit;border:0;border-radius:10px;min-height:44px;padding:0 12px;background:#fff;color:#111}
+button{cursor:pointer;font-weight:700;touch-action:manipulation}
+.set{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.set label{flex:1;font-size:13px}.set select{width:100%}
+.seat{background:#ffffff14;border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.seat.me{background:#ffffff26}.seat.dl{outline:2px solid #f5c451}
+.row{display:flex;justify-content:space-between;gap:8px}
+.cards{display:flex;gap:6px;margin:6px 0;min-height:56px;align-items:center}
+.c{width:40px;height:56px;border-radius:6px;background:#fff;color:#111;display:grid;place-items:center;font-weight:700;font-size:17px;line-height:1.1;text-align:center}
+.c.r{color:#c81e1e}.c.back{background:repeating-linear-gradient(45deg,#9b1c1c 0 5px,#c53030 5px 10px);border:2px solid #fff}
+.info{font-size:13px;margin-left:6px}
+.win{color:#86efac;font-weight:700}.lose{color:#fca5a5;font-weight:700}
+footer{position:fixed;left:0;right:0;bottom:0;background:#08311e;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+footer>div{max-width:456px;margin:0 auto}
+#msg{text-align:center;margin-bottom:8px;min-height:21px}
+#acts{display:flex;gap:8px;flex-wrap:wrap}#acts button{flex:1}
+#acts .on{background:#f5c451}
+details{font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>♠️ ป็อกเด้ง vs บอท</h1>
+<div class="set">
+<label>จำนวนบอท<select id="bots"></select></label>
+<label>เจ้ามือ<select id="dealer"></select></label>
+<label>หมุนเจ้า<select id="rot"><option value="0">ไม่หมุน</option><option value="1">ทุกตา</option><option value="3">ทุก 3 ตา</option></select></label>
+</div>
+<div id="table"></div>
+<details><summary>กติกาที่ใช้</summary>
+<p>A = 1, 10 J Q K = 0 นับหลักหน่วย<br>ป๊อก 9 &gt; ป๊อก 8 &gt; ตอง &gt; สเตรทฟลัช &gt; เรียง &gt; เซียน &gt; แต้ม<br>ตอง/สเตรทฟลัช จ่าย 5 เด้ง, เรียง/เซียน 3 เด้ง, ดอกเดียวกัน 3 ใบ 3 เด้ง, ดอกเดียวกันหรือคู่ 2 ใบ 2 เด้ง<br>เรียง A-2-3 ไม่นับ (Q-K-A นับ) จ่ายตามเด้งของมือที่ชนะ ชิปหมดเติมให้ 1000</p>
+<button id="reset">เริ่มใหม่ (ล้างชิป)</button></details>
+</main>
+<footer><div><div id="msg"></div><div id="acts"></div></div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='pokdeng-game';
+let cfg={bots:3,dealer:0,rot:'0',bet:10,chips:Array(8).fill(1000),rounds:0};
+try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+const RANK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUIT=['♠','♥','♦','♣'];
+let deck=[],seats=[],phase='bet',msg='',order=[],turn=0;
+
+function newDeck(){
+  const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({r,s});
+  for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+  return d;
+}
+const points=h=>h.reduce((a,c)=>a+(c.r<10?c.r:0),0)%10;
+function hand(h){
+  const p=points(h),flush=h.every(c=>c.s===h[0].s);
+  if(h.length===2){
+    const deng=flush||h[0].r===h[1].r?2:1;
+    if(p>=8)return{v:p===9?900:800,deng,name:'ป๊อก '+p,pok:true};
+    return{v:p,deng,name:p+' แต้ม'};
+  }
+  const r=h.map(c=>c.r).sort((a,b)=>a-b),high=r[0]===1?14:r[2];
+  if(r[0]===r[2])return{v:700+(r[0]===1?14:r[0]),deng:5,name:'ตอง'};
+  const straight=(r[1]===r[0]+1&&r[2]===r[1]+1)||(r[0]===1&&r[1]===12&&r[2]===13);
+  if(straight&&flush)return{v:600+high,deng:5,name:'สเตรทฟลัช'};
+  if(straight)return{v:500+high,deng:3,name:'เรียง'};
+  if(r[0]>10)return{v:400,deng:3,name:'เซียน'};
+  return{v:p,deng:flush?3:1,name:p+' แต้ม'};
+}
+
+function setup(){
+  seats=Array.from({length:cfg.bots+1},(_,i)=>({name:i?'บอท '+i:'คุณ',hand:[],bet:0,res:null,open:!i}));
+  if(cfg.dealer>cfg.bots)cfg.dealer=0;
+  phase='bet';msg='';
+  $('dealer').replaceChildren(...seats.map((s,i)=>new Option(s.name,i)));
+  $('dealer').value=cfg.dealer;$('bots').value=cfg.bots;$('rot').value=cfg.rot;
+  render();
+}
+function deal(){
+  let refilled=false;
+  seats.forEach((s,i)=>{if(cfg.chips[i]<=0){cfg.chips[i]=1000;refilled=true}});
+  deck=newDeck();
+  const d=cfg.dealer;
+  seats.forEach((s,i)=>{
+    s.hand=[deck.pop(),deck.pop()];s.res=null;s.open=i===0;
+    s.bet=i===d?0:Math.min(i?[5,10,20,50][Math.random()*4|0]:cfg.bet,cfg.chips[i]);
+    if(hand(s.hand).pok)s.open=true;
+  });
+  msg=refilled?'เติมชิปให้คนที่หมดแล้ว':'';
+  if(hand(seats[d].hand).pok){msg='เจ้ามือป๊อก!';return settle()}
+  // ลูกมือจั่วก่อน เรียงจากคนถัดจากเจ้า เจ้ามือจั่วท้ายสุด
+  order=seats.map((_,k)=>(d+1+k)%seats.length);turn=0;phase='play';step();
+}
+const botDraws=h=>{const p=points(h);return p<=3||(p===4&&Math.random()<.7)};
+function step(){
+  if(turn>=order.length)return settle();
+  const i=order[turn],s=seats[i];
+  if(hand(s.hand).pok){turn++;return step()}
+  if(i===0){phase='me';render();return}
+  phase='bot';msg=s.name+' กำลังคิด…';render();
+  setTimeout(()=>{if(botDraws(s.hand))s.hand.push(deck.pop());turn++;step()},450);
+}
+function act(draw){
+  if(phase!=='me')return;
+  if(draw)seats[0].hand.push(deck.pop());
+  turn++;msg='';step();
+}
+function settle(){
+  const d=cfg.dealer,dealer=seats[d],de=hand(dealer.hand);
+  let dealerNet=0;
+  seats.forEach((s,i)=>{
+    s.open=true;if(i===d)return;
+    const e=hand(s.hand);
+    const net=e.v>de.v?s.bet*e.deng:e.v<de.v?-s.bet*de.deng:0;
+    s.res=net;cfg.chips[i]+=net;dealerNet-=net;
+  });
+  dealer.res=dealerNet;cfg.chips[d]+=dealerNet;
+  const mine=seats[0].res;
+  msg=(msg?msg+' ':'')+(mine>0?'คุณได้ +'+mine:mine<0?'คุณเสีย '+mine:'คุณเสมอตัว');
+  cfg.rounds++;phase='done';save();render();
+}
+function next(){
+  if(+cfg.rot&&cfg.rounds%+cfg.rot===0)cfg.dealer=(cfg.dealer+1)%seats.length;
+  save();setup();
+}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function btn(x,fn,c){const b=el('button',c,x);b.onclick=fn;return b}
+function render(){
+  const idx=[...seats.keys()].slice(1).concat(0);
+  $('table').replaceChildren(...idx.map(i=>{
+    const s=seats[i],box=el('div','seat'+(i?'':' me')+(i===cfg.dealer?' dl':''));
+    const top=el('div','row');
+    top.append(el('b','',(i===cfg.dealer?'👑 ':'')+s.name+(s.bet?' · ลง '+s.bet:'')),el('span','','🪙 '+cfg.chips[i]));
+    const cards=el('div','cards');
+    s.hand.forEach(c=>{
+      if(!s.open)return cards.append(el('div','c back'));
+      const n=el('div','c'+(c.s===1||c.s===2?' r':''));
+      n.append(el('span','',RANK[c.r]),el('span','',SUIT[c.s]));cards.append(n);
+    });
+    if(s.hand.length&&s.open){const e=hand(s.hand);cards.append(el('span','info',e.name+(e.deng>1?' · '+e.deng+' เด้ง':'')))}
+    if(phase==='done'&&s.res!=null)cards.append(el('span','info '+(s.res>0?'win':s.res<0?'lose':''),s.res>0?'+'+s.res:s.res<0?String(s.res):'เสมอ'));
+    box.append(top,cards);return box;
+  }));
+  const a=$('acts');a.replaceChildren();
+  const busy=phase==='me'||phase==='bot';
+  ['bots','dealer','rot'].forEach(id=>$(id).disabled=busy);
+  if(phase==='bet'){
+    if(cfg.dealer){
+      [5,10,20,50,100].forEach(v=>a.append(btn(v,()=>{cfg.bet=v;save();render()},cfg.bet===v?'on':'')));
+      const go=btn('แจกไพ่ (ลง '+cfg.bet+')',deal);go.style.flexBasis='100%';a.append(go);
+    }else a.append(btn('แจกไพ่ (คุณเป็นเจ้า)',deal));
+  }else if(phase==='me')a.append(btn('จั่ว',()=>act(true)),btn('อยู่',()=>act(false),'on'));
+  else if(phase==='done')a.append(btn('ตาต่อไป',next,'on'));
+  $('msg').textContent=phase==='me'?'ตาคุณ: '+hand(seats[0].hand).name:msg||(phase==='bet'?(cfg.dealer?'เลือกชิปแล้วแจกไพ่':'ตานี้คุณเป็นเจ้ามือ'):'');
+}
+for(let n=1;n<=7;n++)$('bots').add(new Option(n+' ตัว',n));
+$('bots').onchange=e=>{cfg.bots=+e.target.value;save();setup()};
+$('dealer').onchange=e=>{cfg.dealer=+e.target.value;save();setup()};
+$('rot').onchange=e=>{cfg.rot=e.target.value;save()};
+$('reset').onclick=()=>{if(phase==='bot')return;cfg.chips=Array(8).fill(1000);cfg.rounds=0;save();setup()};
+setup();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
